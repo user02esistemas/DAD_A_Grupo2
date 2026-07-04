@@ -10,6 +10,141 @@ Web / Movil -> API REST -> RMI -> SQL Server
 
 No saltarse capas.
 
+## Clonar El Proyecto
+
+```bash
+git clone https://github.com/JeanJairo06/SistemaPanaderiaDistribuido.git
+cd SistemaPanaderiaDistribuido
+```
+
+## Preparar Base De Datos
+
+Ejecutar el script de base de datos o importar el archivo `.bacpac` disponible en Drive.
+
+```text
+script.sql
+```
+
+## Cambiar A Tu Rama De Trabajo
+
+Actualizar la informacion de ramas remotas:
+
+```bash
+git fetch --all
+```
+
+Verificar las ramas disponibles:
+
+```bash
+git branch
+```
+
+Cambiar a tu rama:
+
+```bash
+git checkout feature/tu_rama
+```
+
+Si Git no reconoce la rama localmente:
+
+```bash
+git checkout -b feature/tu_rama origin/feature/tu_rama
+```
+
+## Antes De Empezar A Trabajar
+
+Actualizar tu rama antes de modificar archivos:
+
+```bash
+git pull origin feature/tu_rama
+```
+
+## Ejecutar El Proyecto
+
+Ejecutar los proyectos en este orden desde NetBeans:
+
+```text
+1. PanaderiaRMIServidor
+2. PanaderiaAPIREST
+3. PanaderiaWebCliente
+```
+
+Ingresar a la URL:
+
+```text
+http://localhost:8080/PanaderiaWebCliente/login.jsp
+```
+
+Credenciales de prueba:
+
+```text
+usuario: tu_nombre
+contraseña: tu_nombre123
+```
+
+## Subir Una Nueva Funcionalidad
+
+Comprobar que cambios existen:
+
+```bash
+git status
+```
+
+Agregar archivos:
+
+```bash
+git add .
+```
+
+Crear commit:
+
+```bash
+git commit -m "feat: funcionalidad"
+```
+
+Subir cambios a tu rama:
+
+```bash
+git push origin feature/nombre-de-tu-rama
+```
+
+## Crear Pull Request
+
+Crear el Pull Request en GitHub desde tu rama hacia `develop`:
+
+```text
+feature/nombre-de-tu-rama -> develop
+```
+
+Importante:
+
+```text
+No trabajar directamente en main ni en develop.
+```
+
+## Actualizar Tu Rama Con Develop
+
+Antes de actualizar, revisar el estado del repositorio:
+
+```bash
+git status
+```
+
+Cambiar a `develop` y actualizarlo:
+
+```bash
+git checkout develop
+git pull origin develop
+```
+
+Volver a tu rama, integrar los cambios de `develop` y subirlos:
+
+```bash
+git checkout feature/nombre-de-tu-rama
+git merge develop
+git push origin feature/nombre-de-tu-rama
+```
+
 ## Agregar Una Funcionalidad Nueva
 
 Ejemplo: clientes, ventas, reportes o usuarios.

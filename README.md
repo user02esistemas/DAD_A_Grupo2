@@ -53,6 +53,7 @@ Reglas principales:
 - `Documentacion/permisos-db.md`
 - `Documentacion/frontend-web.md`
 - `Documentacion/guia-para-desarrolladores.md`
+- `Documentacion/git-workflow.md`
 
 ## Reglas Para El Equipo
 
