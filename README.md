@@ -45,13 +45,14 @@ Reglas principales:
 
 ## Documentacion
 
-- `07-Documentacion/arquitectura-general.md`
-- `07-Documentacion/guia-instalacion-ejecucion.md`
-- `07-Documentacion/contratos-rmi.md`
-- `07-Documentacion/api-rest-endpoints.md`
-- `07-Documentacion/seguridad-jwt-permisos.md`
-- `07-Documentacion/permisos-db.md`
-- `07-Documentacion/guia-para-desarrolladores.md`
+- `Documentacion/arquitectura-general.md`
+- `Documentacion/guia-instalacion-ejecucion.md`
+- `Documentacion/contratos-rmi.md`
+- `Documentacion/api-rest-endpoints.md`
+- `Documentacion/seguridad-jwt-permisos.md`
+- `Documentacion/permisos-db.md`
+- `Documentacion/frontend-web.md`
+- `Documentacion/guia-para-desarrolladores.md`
 
 ## Reglas Para El Equipo
 

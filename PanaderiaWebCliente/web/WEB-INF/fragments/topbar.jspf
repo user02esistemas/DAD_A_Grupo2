@@ -1,0 +1,22 @@
+<header class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-stone-200 bg-white/90 px-4 backdrop-blur lg:px-8">
+    <div class="flex items-center gap-3">
+        <button id="sidebarToggle" class="inline-grid h-10 w-10 place-items-center rounded-xl border border-stone-200 text-stone-700 transition hover:bg-stone-100 focus:outline-none focus:ring-2 focus:ring-pan-500/30 lg:hidden" type="button" aria-label="Abrir men&uacute;">
+            <i class="bi bi-list text-xl"></i>
+        </button>
+        <div>
+            <p class="text-xs font-semibold uppercase tracking-wide text-stone-400">Sistema distribuido</p>
+            <h2 class="text-lg font-bold text-stone-900"><%= request.getAttribute("pageTitle") != null ? request.getAttribute("pageTitle") : "Panel" %></h2>
+        </div>
+    </div>
+
+    <div class="flex items-center gap-3">
+        <div class="hidden text-right sm:block">
+            <p id="topbarUser" class="text-sm font-semibold text-stone-800">Usuario</p>
+            <p id="topbarRole" class="text-xs text-stone-500">Sesi&oacute;n activa</p>
+        </div>
+        <button id="logoutButton" class="rounded-xl border border-stone-200 px-3 py-2 text-sm font-semibold text-stone-700 transition hover:bg-stone-100" type="button">
+            <i class="bi bi-box-arrow-right mr-1"></i>
+            Salir
+        </button>
+    </div>
+</header>

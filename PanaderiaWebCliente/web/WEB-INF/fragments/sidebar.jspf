@@ -1,0 +1,84 @@
+<aside id="sidebar" class="fixed inset-y-0 left-0 z-30 w-72 -translate-x-full border-r border-white/10 bg-[#0d0b09] text-stone-100 shadow-2xl transition-all duration-200 lg:translate-x-0">
+    <div class="sidebar-header flex h-20 items-center justify-between gap-3 border-b border-white/10 px-5">
+        <div class="sidebar-brand flex min-w-0 items-center gap-3">
+            <div class="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-amber-600 text-white shadow-sm shadow-amber-950/30">
+                <i class="bi bi-basket2-fill text-xl"></i>
+            </div>
+            <div class="sidebar-label min-w-0">
+                <p class="text-xs font-black uppercase tracking-[0.22em] text-amber-400">Panader&iacute;a</p>
+                <h1 class="truncate text-xl font-black text-white">Don Andr&eacute;s</h1>
+            </div>
+        </div>
+        <button id="sidebarCollapse" class="hidden h-9 w-9 shrink-0 place-items-center rounded-xl border border-white/10 text-stone-300 transition hover:bg-white/10 hover:text-white focus:outline-none focus:ring-2 focus:ring-amber-400/70 lg:grid" type="button" title="Ocultar men&uacute;">
+            <i class="bi bi-chevron-left text-lg"></i>
+        </button>
+    </div>
+
+    <nav class="sidebar-nav h-[calc(100vh-5rem)] overflow-y-auto px-3 py-4 text-sm">
+        <a class="nav-link" href="<%= request.getContextPath() %>/dashboard.jsp" title="Dashboard">
+            <i class="bi bi-speedometer2"></i>
+            <span class="sidebar-label">Dashboard</span>
+        </a>
+
+        <p class="nav-section sidebar-label">Operaci&oacute;n</p>
+        <a class="nav-link" data-permission="productos.listar" href="<%= request.getContextPath() %>/productos/index.jsp" title="Productos">
+            <i class="bi bi-box-seam"></i>
+            <span class="sidebar-label">Productos</span>
+        </a>
+        <a class="nav-link" data-permission="categorias.listar" href="#" title="Categor&iacute;as">
+            <i class="bi bi-tags"></i>
+            <span class="sidebar-label">Categor&iacute;as</span>
+        </a>
+        <a class="nav-link" data-permission="unidades.listar" href="#" title="Unidades">
+            <i class="bi bi-rulers"></i>
+            <span class="sidebar-label">Unidades</span>
+        </a>
+        <a class="nav-link" data-permission="precios.listar" href="#" title="Precios">
+            <i class="bi bi-cash-coin"></i>
+            <span class="sidebar-label">Precios</span>
+        </a>
+        <a class="nav-link" data-permission="surtidos.listar" href="#" title="Surtidos">
+            <i class="bi bi-grid-3x3-gap"></i>
+            <span class="sidebar-label">Surtidos</span>
+        </a>
+
+        <p class="nav-section sidebar-label">Comercial</p>
+        <a class="nav-link" data-permission="clientes.listar" href="#" title="Clientes">
+            <i class="bi bi-people"></i>
+            <span class="sidebar-label">Clientes</span>
+        </a>
+        <a class="nav-link" data-permission="ventas.crear" href="#" title="Venta POS">
+            <i class="bi bi-cart-check"></i>
+            <span class="sidebar-label">Venta POS</span>
+        </a>
+        <a class="nav-link" data-permission="ventas.listar" href="#" title="Historial de ventas">
+            <i class="bi bi-receipt"></i>
+            <span class="sidebar-label">Historial de ventas</span>
+        </a>
+
+        <p class="nav-section sidebar-label">Administraci&oacute;n</p>
+        <a class="nav-link" data-permission="usuarios.listar" href="#" title="Usuarios">
+            <i class="bi bi-person-gear"></i>
+            <span class="sidebar-label">Usuarios</span>
+        </a>
+        <a class="nav-link" data-permission="roles.listar" href="#" title="Roles">
+            <i class="bi bi-shield-lock"></i>
+            <span class="sidebar-label">Roles</span>
+        </a>
+        <a class="nav-link" data-permission="permisos.listar" href="#" title="Permisos">
+            <i class="bi bi-key"></i>
+            <span class="sidebar-label">Permisos</span>
+        </a>
+        <a class="nav-link" data-permission="trabajadores.listar" href="#" title="Trabajadores">
+            <i class="bi bi-person-badge"></i>
+            <span class="sidebar-label">Trabajadores</span>
+        </a>
+
+        <p class="nav-section sidebar-label">Anal&iacute;tica</p>
+        <a class="nav-link" data-permission="reportes.listar" href="#" title="Reportes">
+            <i class="bi bi-bar-chart"></i>
+            <span class="sidebar-label">Reportes</span>
+        </a>
+    </nav>
+</aside>
+<div id="sidebarOverlay" class="fixed inset-0 z-20 hidden bg-stone-950/50 backdrop-blur-sm lg:hidden"></div>
