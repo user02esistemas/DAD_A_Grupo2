@@ -1,0 +1,96 @@
+package service;
+
+import dao.producto.PrecioDAO;
+import dao.producto.ProductoDAO;
+import dao.producto.StockDAO;
+import dao.producto.SurtidoDAO;
+import dto.producto.PrecioDTO;
+import dto.producto.ProductoDTO;
+import dto.producto.SurtidoDTO;
+import java.rmi.RemoteException;
+import java.rmi.server.UnicastRemoteObject;
+import java.sql.SQLException;
+import java.util.List;
+import rmi.IProductoService;
+
+/** Implementacion remota base de productos, precios, stock y surtidos. */
+public class ProductoServiceImpl extends UnicastRemoteObject implements IProductoService {
+
+    private static final long serialVersionUID = 1L;
+    private final ProductoDAO productoDAO = new ProductoDAO();
+    private final PrecioDAO precioDAO = new PrecioDAO();
+    private final StockDAO stockDAO = new StockDAO();
+    private final SurtidoDAO surtidoDAO = new SurtidoDAO();
+
+    public ProductoServiceImpl() throws RemoteException {
+        super();
+    }
+
+    public List<ProductoDTO> listarProductos(String texto) throws RemoteException {
+        try {
+            return productoDAO.listar(texto);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al listar productos.", ex);
+        }
+    }
+
+    public ProductoDTO buscarProductoPorId(int productoId) throws RemoteException {
+        try {
+            ProductoDTO producto = productoDAO.buscarPorId(productoId);
+            if (producto != null) {
+                producto.setPrecios(precioDAO.listarPorProducto(productoId));
+            }
+            return producto;
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al buscar producto.", ex);
+        }
+    }
+
+    public ProductoDTO registrarProducto(ProductoDTO producto) throws RemoteException {
+        throw new RemoteException("Pendiente: registrar producto sera completado por el responsable del modulo productos.");
+    }
+
+    public ProductoDTO actualizarProducto(ProductoDTO producto) throws RemoteException {
+        throw new RemoteException("Pendiente: actualizar producto sera completado por el responsable del modulo productos.");
+    }
+
+    public boolean eliminarProducto(int productoId) throws RemoteException {
+        throw new RemoteException("Pendiente: eliminar producto sera completado por el responsable del modulo productos.");
+    }
+
+    public int consultarStock(int productoId) throws RemoteException {
+        try {
+            return stockDAO.consultarStock(productoId);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al consultar stock.", ex);
+        }
+    }
+
+    public boolean actualizarStock(int productoId, int nuevoStock) throws RemoteException {
+        try {
+            return stockDAO.actualizarStock(productoId, nuevoStock);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al actualizar stock.", ex);
+        }
+    }
+
+    public List<PrecioDTO> listarPreciosPorProducto(int productoId) throws RemoteException {
+        try {
+            return precioDAO.listarPorProducto(productoId);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al listar precios del producto.", ex);
+        }
+    }
+
+    public PrecioDTO guardarPrecio(PrecioDTO precio) throws RemoteException {
+        throw new RemoteException("Pendiente: guardar precio sera completado por el responsable del modulo productos.");
+    }
+
+    public List<SurtidoDTO> listarSurtidos() throws RemoteException {
+        try {
+            return surtidoDAO.listar();
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al listar surtidos.", ex);
+        }
+    }
+}
