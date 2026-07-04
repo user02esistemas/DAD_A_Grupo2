@@ -41,7 +41,7 @@ Reglas principales:
 | Componente | Puerto por defecto |
 |---|---|
 | RMI Registry | `3240` |
-| API REST | `8080` |
+| API REST | `8082` |
 
 ## Documentacion
 
@@ -53,6 +53,7 @@ Reglas principales:
 - `Documentacion/permisos-db.md`
 - `Documentacion/frontend-web.md`
 - `Documentacion/guia-para-desarrolladores.md`
+- `Documentacion/git-workflow.md`
 
 ## Reglas Para El Equipo
 

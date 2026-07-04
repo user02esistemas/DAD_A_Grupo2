@@ -6,7 +6,7 @@ package config;
  */
 public final class ApiConfig {
 
-    public static final int API_PORT = getIntEnv("API_PORT", 8080);
+    public static final int API_PORT = getIntEnv("API_PORT", 8082);
     public static final String RMI_HOST = getEnv("RMI_HOST", "localhost");
     public static final int RMI_PORT = getIntEnv("RMI_PORT", 3240);
     public static final String JWT_SECRET = getEnv("JWT_SECRET", "Fn5QVtxoA1u4vElxZqiD");

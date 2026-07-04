@@ -62,7 +62,7 @@ No se agrego framework JavaScript. Cada modulo usa JavaScript nativo con `type="
 Por defecto la web consume:
 
 ```text
-http://localhost:8080
+http://localhost:8082
 ```
 
 La configuracion vive en:
@@ -75,7 +75,7 @@ Si se necesita cambiar la URL de API en una pagina, definir antes de cargar los 
 
 ```html
 <script>
-    window.PANADERIA_API_BASE_URL = 'http://localhost:8080';
+    window.PANADERIA_API_BASE_URL = 'http://localhost:8082';
 </script>
 ```
 

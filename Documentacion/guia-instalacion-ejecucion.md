@@ -6,7 +6,7 @@
 - SQL Server Express o compatible.
 - Base de datos `DonAndresAPP` creada con `script.sql`.
 - Puerto `3240` libre para RMI.
-- Puerto `8080` libre para API REST.
+- Puerto `8082` libre para API REST.
 
 ## 1. Crear Base De Datos
 
@@ -69,14 +69,14 @@ java -cp "PanaderiaAPIREST\dist\PanaderiaAPIREST.jar;Library\PanaderiaRMIInterfa
 Salida esperada:
 
 ```text
-PanaderiaAPIREST iniciada en puerto 8080
+PanaderiaAPIREST iniciada en puerto 8082
 RMI destino: localhost:3240
 ```
 
 Variables disponibles para API:
 
 ```text
-API_PORT=8080
+API_PORT=8082
 RMI_HOST=localhost
 RMI_PORT=3240
 JWT_SECRET=...
@@ -94,14 +94,14 @@ PanaderiaAPIREST/.env.example
 Health:
 
 ```powershell
-Invoke-RestMethod http://localhost:8080/api/health
+Invoke-RestMethod http://localhost:8082/api/health
 ```
 
 Login:
 
 ```powershell
 $body = '{"nombreUsuario":"admin","password":"clave"}'
-$login = Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/auth/login -Body $body -ContentType "application/json"
+$login = Invoke-RestMethod -Method Post -Uri http://localhost:8082/api/auth/login -Body $body -ContentType "application/json"
 $token = $login.data.token
 ```
 
@@ -109,7 +109,7 @@ Endpoint protegido:
 
 ```powershell
 $headers = @{ Authorization = "Bearer $token" }
-Invoke-RestMethod -Uri http://localhost:8080/api/productos -Headers $headers
+Invoke-RestMethod -Uri http://localhost:8082/api/productos -Headers $headers
 ```
 
 ## Errores Comunes
