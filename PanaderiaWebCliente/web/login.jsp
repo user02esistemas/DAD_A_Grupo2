@@ -63,7 +63,7 @@
 
     <script>
         window.PANADERIA_CONTEXT_PATH = '<%= request.getContextPath() %>';
-        window.PANADERIA_API_BASE_URL = window.PANADERIA_API_BASE_URL || 'http://localhost:8080';
+        window.PANADERIA_API_BASE_URL = window.PANADERIA_API_BASE_URL || 'http://localhost:8082';
     </script>
     <div id="toastContainer" class="toast-container"></div>
     <script type="module" src="<%= request.getContextPath() %>/assets/js/modules/login.js"></script>

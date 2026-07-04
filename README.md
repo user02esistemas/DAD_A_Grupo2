@@ -41,7 +41,7 @@ Reglas principales:
 | Componente | Puerto por defecto |
 |---|---|
 | RMI Registry | `3240` |
-| API REST | `8080` |
+| API REST | `8082` |
 
 ## Documentacion
 
