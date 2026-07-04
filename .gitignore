@@ -1,0 +1,34 @@
+# Credenciales y configuracion local
+.env
+*.env.local
+*.local.properties
+
+# NetBeans: configuracion privada por maquina
+nbproject/private/
+
+# Salidas generadas de los proyectos Java/NetBeans
+build/
+dist/
+*.class
+
+# Logs y errores de ejecucion Java
+*.log
+hs_err_pid*
+replay_pid*
+
+# Temporales del sistema operativo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporales de editores/IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# No ignorar las librerias compartidas del proyecto.
+# Library/PanaderiaRMIInterface.jar y Library/sqljdbc4.jar deben quedar versionables
+# si el equipo no usara Maven/Gradle para resolver dependencias.
+!Library/*.jar
