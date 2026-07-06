@@ -52,6 +52,7 @@ Reglas principales:
 - `Documentacion/seguridad-jwt-permisos.md`
 - `Documentacion/permisos-db.md`
 - `Documentacion/frontend-web.md`
+- `Documentacion/mobile-flutter.md`
 - `Documentacion/guia-para-desarrolladores.md`
 - `Documentacion/git-workflow.md`
 
