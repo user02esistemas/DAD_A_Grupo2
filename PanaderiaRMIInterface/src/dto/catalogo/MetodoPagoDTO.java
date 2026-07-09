@@ -13,6 +13,7 @@ public class MetodoPagoDTO implements Serializable {
 
     private int metodoPagoId;
     private String nombre;
+    private boolean afectaCaja = true;
     private Date createdAt;
     private Date updatedAt;
     private Date deletedAt;
@@ -39,6 +40,14 @@ public class MetodoPagoDTO implements Serializable {
 
     public void setNombre(String nombre) {
         this.nombre = nombre;
+    }
+
+    public boolean isAfectaCaja() {
+        return afectaCaja;
+    }
+
+    public void setAfectaCaja(boolean afectaCaja) {
+        this.afectaCaja = afectaCaja;
     }
 
     public Date getCreatedAt() {

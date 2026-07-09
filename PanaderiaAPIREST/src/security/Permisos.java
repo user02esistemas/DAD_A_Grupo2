@@ -42,6 +42,12 @@ public final class Permisos {
     public static final String VENTAS_VER = "ventas.ver";
     public static final String VENTAS_DETALLE = "ventas.detalle";
     public static final String VENTAS_ANULAR = "ventas.anular";
+    public static final String VENTAS_CAJA_CREAR = "ventas.caja.crear";
+
+    public static final String CAJA_ABRIR = "caja.abrir";
+    public static final String CAJA_CERRAR = "caja.cerrar";
+    public static final String CAJA_MOVIMIENTOS_CREAR = "caja.movimientos.crear";
+    public static final String CAJA_REPORTES_LISTAR = "caja.reportes.listar";
 
     public static final String CLIENTES_LISTAR = "clientes.listar";
     public static final String CLIENTES_CREAR = "clientes.crear";

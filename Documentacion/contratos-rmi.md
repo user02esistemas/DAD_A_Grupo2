@@ -8,6 +8,7 @@
 PanaderiaRMIInterface/src/
 ├── dto/
 │   ├── catalogo/
+│   ├── caja/
 │   ├── persona/
 │   ├── producto/
 │   ├── reporte/
@@ -15,6 +16,7 @@ PanaderiaRMIInterface/src/
 │   └── venta/
 └── rmi/
     ├── ICatalogoService.java
+    ├── ICajaService.java
     ├── IProductoService.java
     ├── IPersonaService.java
     ├── IVentaService.java
@@ -44,6 +46,23 @@ listarComprobantes
 listarTiposDocumento
 listarCargos
 listarNombresPrecio
+```
+
+### `ICajaService`
+
+Usado para apertura, cierre, movimientos y resumen de caja:
+
+```text
+listarCajas
+buscarCajaPorId
+abrirCaja
+cerrarCaja
+obtenerSesionAbierta
+listarSesionesCaja
+registrarMovimientoCaja
+anularMovimientoCaja
+listarMovimientosCaja
+obtenerResumenCaja
 ```
 
 ### `IProductoService`
@@ -114,6 +133,7 @@ reporteVentas
 
 ```text
 catalogoService
+cajaService
 productoService
 personaService
 ventaService
