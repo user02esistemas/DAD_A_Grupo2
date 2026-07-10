@@ -1,0 +1,28 @@
+import 'package:flutter/material.dart';
+
+import 'app/app.dart';
+import 'core/network/api_client.dart';
+import 'core/session/session_manager.dart';
+import 'core/storage/session_storage.dart';
+import 'features/auth/repositories/auth_repository.dart';
+import 'features/products/repositories/product_repository.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+
+  const sessionStorage = SessionStorage();
+  final sessionManager = SessionManager(sessionStorage);
+  await sessionManager.loadSession();
+
+  final apiClient = ApiClient(sessionStorage: sessionStorage);
+  final authRepository = AuthRepository(apiClient: apiClient, sessionManager: sessionManager);
+  final productRepository = ProductRepository(apiClient: apiClient);
+
+  runApp(
+    PanaderiaApp(
+      sessionManager: sessionManager,
+      authRepository: authRepository,
+      productRepository: productRepository,
+    ),
+  );
+}

@@ -19,6 +19,7 @@ public final class ServidorConfig {
     public static final String DB_PASSWORD = getEnv("DB_PASSWORD", "dba");
 
     public static final String RMI_CATALOGO_SERVICE = "catalogoService";
+    public static final String RMI_CAJA_SERVICE = "cajaService";
     public static final String RMI_PRODUCTO_SERVICE = "productoService";
     public static final String RMI_PERSONA_SERVICE = "personaService";
     public static final String RMI_VENTA_SERVICE = "ventaService";

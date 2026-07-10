@@ -33,6 +33,7 @@ SQL Server DonAndresAPP
 
 ```text
 catalogoService
+cajaService
 productoService
 personaService
 ventaService

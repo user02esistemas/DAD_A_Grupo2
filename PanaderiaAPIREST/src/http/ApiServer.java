@@ -4,6 +4,7 @@ import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import config.ApiConfig;
 import controller.auth.AuthController;
+import controller.caja.CajaController;
 import controller.catalogo.CatalogoController;
 import controller.health.HealthController;
 import controller.producto.ProductoController;
@@ -22,6 +23,7 @@ public class ApiServer {
     private final HealthController healthController = new HealthController();
     private final AuthController authController = new AuthController(locator);
     private final CatalogoController catalogoController = new CatalogoController(locator);
+    private final CajaController cajaController = new CajaController(locator);
     private final ProductoController productoController = new ProductoController(locator);
 
     public void start() throws IOException {
@@ -56,6 +58,8 @@ public class ApiServer {
                 authController.me(exchange);
             } else if (path.startsWith("/api/catalogos")) {
                 catalogoController.handle(exchange, path);
+            } else if (path.startsWith("/api/caja")) {
+                cajaController.handle(exchange, path);
             } else if (path.startsWith("/api/productos")) {
                 productoController.handle(exchange, path);
             } else {

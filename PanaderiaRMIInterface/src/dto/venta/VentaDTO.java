@@ -26,6 +26,9 @@ public class VentaDTO implements Serializable {
     private String comprobanteNombre;
     private String numeracion;
     private BigDecimal montoTotal;
+    private Integer sesionCajaId;
+    private String cajaNombre;
+    private String estado;
     private List<DetalleVentaDTO> detalles = new ArrayList<DetalleVentaDTO>();
     private Date createdAt;
     private Date updatedAt;
@@ -134,6 +137,30 @@ public class VentaDTO implements Serializable {
 
     public void setMontoTotal(BigDecimal montoTotal) {
         this.montoTotal = montoTotal;
+    }
+
+    public Integer getSesionCajaId() {
+        return sesionCajaId;
+    }
+
+    public void setSesionCajaId(Integer sesionCajaId) {
+        this.sesionCajaId = sesionCajaId;
+    }
+
+    public String getCajaNombre() {
+        return cajaNombre;
+    }
+
+    public void setCajaNombre(String cajaNombre) {
+        this.cajaNombre = cajaNombre;
+    }
+
+    public String getEstado() {
+        return estado;
+    }
+
+    public void setEstado(String estado) {
+        this.estado = estado;
     }
 
     public List<DetalleVentaDTO> getDetalles() {

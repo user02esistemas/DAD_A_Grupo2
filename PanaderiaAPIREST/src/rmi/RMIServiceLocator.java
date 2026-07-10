@@ -25,6 +25,10 @@ public class RMIServiceLocator {
         return (ICatalogoService) registry().lookup("catalogoService");
     }
 
+    public ICajaService cajaService() throws RemoteException, NotBoundException {
+        return (ICajaService) registry().lookup("cajaService");
+    }
+
     public IProductoService productoService() throws RemoteException, NotBoundException {
         return (IProductoService) registry().lookup("productoService");
     }
