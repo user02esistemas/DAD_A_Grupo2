@@ -61,7 +61,7 @@ public class CatalogoDAO {
     }
 
     public List<MetodoPagoDTO> listarMetodosPago() throws SQLException {
-        String sql = "SELECT MetodoPagoId, Nombre, CreatedAt, UpdatedAt, DeletedAt "
+        String sql = "SELECT MetodoPagoId, Nombre, AfectaCaja, CreatedAt, UpdatedAt, DeletedAt "
                 + "FROM MetodosPago WHERE DeletedAt IS NULL ORDER BY Nombre";
         List<MetodoPagoDTO> lista = new ArrayList<MetodoPagoDTO>();
         try (Connection cn = ConexionBD.obtenerConexion();
@@ -71,6 +71,7 @@ public class CatalogoDAO {
                 MetodoPagoDTO dto = new MetodoPagoDTO();
                 dto.setMetodoPagoId(rs.getInt("MetodoPagoId"));
                 dto.setNombre(rs.getString("Nombre"));
+                dto.setAfectaCaja(rs.getBoolean("AfectaCaja"));
                 dto.setCreatedAt(rs.getTimestamp("CreatedAt"));
                 dto.setUpdatedAt(rs.getTimestamp("UpdatedAt"));
                 dto.setDeletedAt(rs.getTimestamp("DeletedAt"));

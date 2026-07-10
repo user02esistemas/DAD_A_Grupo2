@@ -3,12 +3,14 @@ package servidor;
 import config.ServidorConfig;
 import java.rmi.registry.LocateRegistry;
 import java.rmi.registry.Registry;
+import rmi.ICajaService;
 import rmi.ICatalogoService;
 import rmi.IPersonaService;
 import rmi.IProductoService;
 import rmi.IReporteService;
 import rmi.ISeguridadService;
 import rmi.IVentaService;
+import service.CajaServiceImpl;
 import service.CatalogoServiceImpl;
 import service.PersonaServiceImpl;
 import service.ProductoServiceImpl;
@@ -26,6 +28,7 @@ public class ServidorRMI {
         Registry registry = LocateRegistry.createRegistry(ServidorConfig.RMI_PORT);
 
         ICatalogoService catalogoService = new CatalogoServiceImpl();
+        ICajaService cajaService = new CajaServiceImpl();
         IProductoService productoService = new ProductoServiceImpl();
         IPersonaService personaService = new PersonaServiceImpl();
         IVentaService ventaService = new VentaServiceImpl();
@@ -33,6 +36,7 @@ public class ServidorRMI {
         IReporteService reporteService = new ReporteServiceImpl();
 
         registry.rebind(ServidorConfig.RMI_CATALOGO_SERVICE, catalogoService);
+        registry.rebind(ServidorConfig.RMI_CAJA_SERVICE, cajaService);
         registry.rebind(ServidorConfig.RMI_PRODUCTO_SERVICE, productoService);
         registry.rebind(ServidorConfig.RMI_PERSONA_SERVICE, personaService);
         registry.rebind(ServidorConfig.RMI_VENTA_SERVICE, ventaService);
@@ -42,6 +46,6 @@ public class ServidorRMI {
         System.out.println("Servidor RMI de Panaderia Don Andres iniciado.");
         System.out.println("Puerto RMI: " + ServidorConfig.RMI_PORT);
         System.out.println("Base de datos: " + ServidorConfig.DB_NAME);
-        System.out.println("Servicios publicados: catalogoService, productoService, personaService, ventaService, seguridadService, reporteService");
+        System.out.println("Servicios publicados: catalogoService, cajaService, productoService, personaService, ventaService, seguridadService, reporteService");
     }
 }

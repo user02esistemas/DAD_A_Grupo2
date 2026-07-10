@@ -56,6 +56,16 @@
             <span class="sidebar-label">Historial de ventas</span>
         </a>
 
+        <p class="nav-section sidebar-label">Caja</p>
+        <a class="nav-link" data-permissions="caja.abrir,caja.cerrar,caja.reportes.listar" href="<%= request.getContextPath() %>/caja/index.jsp" title="Caja">
+            <i class="bi bi-clipboard-data"></i>
+            <span class="sidebar-label">Caja</span>
+        </a>
+        <a class="nav-link" data-permission="caja.reportes.listar" href="<%= request.getContextPath() %>/caja/historial.jsp" title="Historial de caja">
+            <i class="bi bi-clock-history"></i>
+            <span class="sidebar-label">Historial de caja</span>
+        </a>
+
         <p class="nav-section sidebar-label">Administraci&oacute;n</p>
         <a class="nav-link" data-permission="usuarios.listar" href="#" title="Usuarios">
             <i class="bi bi-person-gear"></i>

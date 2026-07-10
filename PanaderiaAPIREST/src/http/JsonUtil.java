@@ -60,6 +60,53 @@ public final class JsonUtil {
         return null;
     }
 
+    public static Integer getIntegerField(String json, String fieldName) {
+        String value = getRawField(json, fieldName);
+        if (value == null || "null".equalsIgnoreCase(value)) {
+            return null;
+        }
+        return Integer.valueOf(value);
+    }
+
+    public static BigDecimal getBigDecimalField(String json, String fieldName) {
+        String value = getRawField(json, fieldName);
+        if (value == null || "null".equalsIgnoreCase(value)) {
+            return null;
+        }
+        return new BigDecimal(value);
+    }
+
+    private static String getRawField(String json, String fieldName) {
+        if (json == null || fieldName == null) {
+            return null;
+        }
+        String key = "\"" + fieldName + "\"";
+        int keyIndex = json.indexOf(key);
+        if (keyIndex < 0) {
+            return null;
+        }
+        int colonIndex = json.indexOf(':', keyIndex + key.length());
+        if (colonIndex < 0) {
+            return null;
+        }
+        int start = colonIndex + 1;
+        while (start < json.length() && Character.isWhitespace(json.charAt(start))) {
+            start++;
+        }
+        int end = start;
+        while (end < json.length()) {
+            char c = json.charAt(end);
+            if (c == ',' || c == '}' || Character.isWhitespace(c)) {
+                break;
+            }
+            end++;
+        }
+        if (end <= start) {
+            return null;
+        }
+        return json.substring(start, end).trim();
+    }
+
     private static String toJson(Object value, IdentityHashMap<Object, Boolean> visited) {
         if (value == null) {
             return "null";

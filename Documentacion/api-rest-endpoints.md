@@ -79,6 +79,52 @@ Authorization: Bearer TOKEN
 | GET | `/api/productos/{id}` | `productos.ver` |
 | GET | `/api/productos/{id}/stock` | `productos.ver` |
 
+### Caja
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/caja/cajas` | `caja.abrir` o `caja.reportes.listar` |
+| GET | `/api/caja/cajas/{id}` | `caja.reportes.listar` |
+| GET | `/api/caja/cajas/{id}/sesion-abierta` | `caja.abrir` |
+| POST | `/api/caja/sesiones` | `caja.abrir` |
+| PUT | `/api/caja/sesiones/{id}/cerrar` | `caja.cerrar` |
+| GET | `/api/caja/sesiones?fechaInicio=yyyy-MM-dd&fechaFin=yyyy-MM-dd` | `caja.reportes.listar` |
+| GET | `/api/caja/sesiones/{id}/movimientos` | `caja.reportes.listar` |
+| GET | `/api/caja/sesiones/{id}/resumen` | `caja.reportes.listar` |
+| POST | `/api/caja/movimientos` | `caja.movimientos.crear` |
+| PUT | `/api/caja/movimientos/{id}/anular` | `caja.cerrar` |
+
+Request apertura:
+
+```json
+{
+  "cajaId": 1,
+  "montoInicial": 100.00,
+  "observacionApertura": "Inicio de turno"
+}
+```
+
+Request cierre:
+
+```json
+{
+  "montoContado": 250.00,
+  "observacionCierre": "Cierre sin incidencias"
+}
+```
+
+Request movimiento manual:
+
+```json
+{
+  "sesionCajaId": 1,
+  "metodoPagoId": 1,
+  "tipoMovimiento": "INGRESO",
+  "monto": 20.00,
+  "descripcion": "Ingreso adicional"
+}
+```
+
 ## Codigos HTTP
 
 | Codigo | Significado |
