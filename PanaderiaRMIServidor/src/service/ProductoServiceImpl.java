@@ -46,8 +46,19 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         }
     }
 
+    @Override
     public ProductoDTO registrarProducto(ProductoDTO producto) throws RemoteException {
-        throw new RemoteException("Pendiente: registrar producto sera completado por el responsable del modulo productos.");
+
+        try {
+
+            return productoDAO.insertar(producto);
+
+        } catch (SQLException ex) {
+
+            throw new RemoteException("Error al registrar producto.", ex);
+
+        }
+
     }
 
     public ProductoDTO actualizarProducto(ProductoDTO producto) throws RemoteException {

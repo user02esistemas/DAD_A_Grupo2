@@ -56,6 +56,46 @@ public class ProductoDAO {
         }
         return null;
     }
+    
+    
+    public ProductoDTO insertar(ProductoDTO producto) throws SQLException {
+
+    String sql = "INSERT INTO Productos "
+            + "(Nombre, Descripcion, CategoriaId, Stock, UnidadVentaMinima, "
+            + "UnidadMedidaId, Medida, Foto, CreatedAt) "
+            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
+
+    try (
+        Connection cn = ConexionBD.obtenerConexion();
+        PreparedStatement ps = cn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)
+    ) {
+
+        ps.setString(1, producto.getNombre());
+        ps.setString(2, producto.getDescripcion());
+        ps.setInt(3, producto.getCategoriaId());
+        ps.setInt(4, producto.getStock());
+        ps.setInt(5, producto.getUnidadVentaMinima());
+        ps.setInt(6, producto.getUnidadMedidaId());
+        ps.setBigDecimal(7, producto.getMedida());
+        ps.setString(8, producto.getFoto());
+
+        ps.executeUpdate();
+
+        try (ResultSet rs = ps.getGeneratedKeys()) {
+
+            if (rs.next()) {
+
+                producto.setProductoId(rs.getInt(1));
+
+            }
+
+        }
+
+    }
+
+    return producto;
+
+    }
 
     private ProductoDTO mapearProducto(ResultSet rs) throws SQLException {
         ProductoDTO dto = new ProductoDTO();

@@ -16,10 +16,15 @@
                     <p class="text-sm font-bold uppercase tracking-wide text-pan-600">Modulo productos</p>
                     <h1 class="text-3xl font-black text-stone-900">Listado de productos</h1>
                 </div>
-                <button class="btn-primary" data-permission="productos.crear" type="button">
+                <a
+                    href="<%=request.getContextPath()%>/productos/nuevo.jsp"
+                    class="btn-primary"
+                    data-permission="productos.crear">
+
                     <i class="bi bi-plus-circle"></i>
                     Nuevo producto
-                </button>
+
+                </a>
             </section>
 
             <section class="card overflow-hidden">
