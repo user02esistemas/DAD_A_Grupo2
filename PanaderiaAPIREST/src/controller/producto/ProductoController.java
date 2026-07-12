@@ -38,7 +38,8 @@ public class ProductoController {
 
                 String texto = RequestUtil.queryParam(exchange, "texto");
 
-                ResponseUtil.ok(exchange, locator.productoService().listarProductos(texto));
+                ResponseUtil.ok(exchange,
+                        locator.productoService().listarProductos(texto));
 
                 return;
             }
@@ -78,7 +79,8 @@ public class ProductoController {
                         locator.productoService().buscarProductoPorId(productoId);
 
                 if (producto == null) {
-                    ResponseUtil.error(exchange, 404, "Producto no encontrado.");
+                    ResponseUtil.error(exchange, 404,
+                            "Producto no encontrado.");
                     return;
                 }
 
@@ -106,6 +108,80 @@ public class ProductoController {
 
                 ResponseUtil.created(exchange,
                         locator.productoService().registrarProducto(producto));
+
+                return;
+            }
+
+            /* =========================
+               ACTUALIZAR PRODUCTO
+            ========================== */
+            if ("PUT".equalsIgnoreCase(method)
+                    && "/api/productos".equals(path)) {
+
+                AuthContext auth =
+                        PermissionGuard.requirePermission(exchange,
+                                Permisos.PRODUCTOS_EDITAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                String body = RequestUtil.readBody(exchange);
+
+                ProductoDTO producto = parseProducto(body);
+
+                Integer productoId =
+                        JsonUtil.getIntegerField(body, "productoId");
+
+                if (productoId == null) {
+                    ResponseUtil.error(exchange, 400,
+                            "El id del producto es obligatorio.");
+                    return;
+                }
+
+                producto.setProductoId(productoId);
+
+                ProductoDTO actualizado =
+                        locator.productoService().actualizarProducto(producto);
+
+                if (actualizado == null) {
+                    ResponseUtil.error(exchange, 404,
+                            "Producto no encontrado.");
+                    return;
+                }
+
+                ResponseUtil.ok(exchange, actualizado);
+
+                return;
+            }
+
+            /* =========================
+               ELIMINAR PRODUCTO
+            ========================== */
+            if ("DELETE".equalsIgnoreCase(method)
+                    && path.startsWith("/api/productos/")) {
+
+                AuthContext auth =
+                        PermissionGuard.requirePermission(exchange,
+                                Permisos.PRODUCTOS_ELIMINAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                int productoId = extractProductId(path, false);
+
+                boolean eliminado =
+                        locator.productoService().eliminarProducto(productoId);
+
+                if (!eliminado) {
+                    ResponseUtil.error(exchange, 404,
+                            "Producto no encontrado.");
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        "Producto eliminado correctamente.");
 
                 return;
             }

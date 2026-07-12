@@ -1,4 +1,4 @@
-import { ApiError, apiGet } from '../core/api.js';
+import { ApiError, apiGet, apiDelete } from '../core/api.js';
 import { hasPermission } from '../core/permissions.js';
 import { toastError } from '../core/toast.js';
 
@@ -189,6 +189,27 @@ function bindEvents() {
 
     });
 
+    document.querySelectorAll('.btn-edit').forEach((button) => {
+
+        button.addEventListener('click', () => {
+
+            window.location.href =
+                `editar.jsp?id=${button.dataset.id}`;
+
+        });
+
+    });
+
+    document.querySelectorAll('.btn-delete').forEach((button) => {
+
+        button.addEventListener('click', () => {
+
+            deleteProduct(button.dataset.id);
+
+        });
+
+    });
+
 }
 
 async function viewProduct(id) {
@@ -213,6 +234,28 @@ async function viewProduct(id) {
             product.descripcion || '';
 
         openProductModal();
+
+    } catch (error) {
+
+        toastError(error.message);
+
+    }
+
+}
+
+async function deleteProduct(id) {
+
+    const ok = confirm('¿Desea eliminar este producto?');
+
+    if (!ok) {
+        return;
+    }
+
+    try {
+
+        await apiDelete(`/api/productos/${id}`);
+
+        loadProducts();
 
     } catch (error) {
 

@@ -61,12 +61,38 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
 
     }
 
+    @Override
     public ProductoDTO actualizarProducto(ProductoDTO producto) throws RemoteException {
-        throw new RemoteException("Pendiente: actualizar producto sera completado por el responsable del modulo productos.");
+
+        try {
+
+            boolean actualizado = productoDAO.actualizar(producto);
+
+            if (actualizado) {
+                return productoDAO.buscarPorId(producto.getProductoId());
+            }
+
+            return null;
+
+        } catch (SQLException ex) {
+
+            throw new RemoteException("Error al actualizar producto.", ex);
+
+        }
     }
 
+    @Override
     public boolean eliminarProducto(int productoId) throws RemoteException {
-        throw new RemoteException("Pendiente: eliminar producto sera completado por el responsable del modulo productos.");
+
+        try {
+
+            return productoDAO.eliminar(productoId);
+
+        } catch (SQLException ex) {
+
+            throw new RemoteException("Error al eliminar producto.", ex);
+
+        }
     }
 
     public int consultarStock(int productoId) throws RemoteException {

@@ -96,6 +96,57 @@ public class ProductoDAO {
     return producto;
 
     }
+    
+    
+    public boolean actualizar(ProductoDTO producto) throws SQLException {
+
+    String sql = "UPDATE Productos SET "
+            + "Nombre=?, "
+            + "Descripcion=?, "
+            + "CategoriaId=?, "
+            + "Stock=?, "
+            + "UnidadVentaMinima=?, "
+            + "UnidadMedidaId=?, "
+            + "Medida=?, "
+            + "Foto=?, "
+            + "UpdatedAt=GETDATE() "
+            + "WHERE ProductoId=? AND DeletedAt IS NULL";
+
+    try (
+        Connection cn = ConexionBD.obtenerConexion();
+        PreparedStatement ps = cn.prepareStatement(sql)
+    ) {
+
+        ps.setString(1, producto.getNombre());
+        ps.setString(2, producto.getDescripcion());
+        ps.setInt(3, producto.getCategoriaId());
+        ps.setInt(4, producto.getStock());
+        ps.setInt(5, producto.getUnidadVentaMinima());
+        ps.setInt(6, producto.getUnidadMedidaId());
+        ps.setBigDecimal(7, producto.getMedida());
+        ps.setString(8, producto.getFoto());
+        ps.setInt(9, producto.getProductoId());
+
+        return ps.executeUpdate() > 0;
+    }
+    }
+    
+    public boolean eliminar(int productoId) throws SQLException {
+
+    String sql = "UPDATE Productos "
+            + "SET DeletedAt = GETDATE() "
+            + "WHERE ProductoId=? AND DeletedAt IS NULL";
+
+    try (
+        Connection cn = ConexionBD.obtenerConexion();
+        PreparedStatement ps = cn.prepareStatement(sql)
+    ) {
+
+        ps.setInt(1, productoId);
+
+        return ps.executeUpdate() > 0;
+    }
+    }
 
     private ProductoDTO mapearProducto(ResultSet rs) throws SQLException {
         ProductoDTO dto = new ProductoDTO();
