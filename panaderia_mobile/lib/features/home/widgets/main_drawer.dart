@@ -38,7 +38,7 @@ class MainDrawer extends StatelessWidget {
       _DrawerItem(
         title: 'Ventas',
         icon: Icons.point_of_sale_outlined,
-        route: null,
+        route: '/sales/history',
         visible: permissions.has('ventas.crear') || permissions.has('ventas.listar'),
       ),
       _DrawerItem(

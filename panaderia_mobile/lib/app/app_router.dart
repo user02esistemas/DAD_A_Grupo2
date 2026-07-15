@@ -10,6 +10,13 @@ import '../features/home/pages/home_page.dart';
 import '../features/products/pages/product_list_page.dart';
 import '../features/products/repositories/product_repository.dart';
 import '../features/products/viewmodels/product_list_view_model.dart';
+import '../features/sales/pages/quick_sale_page.dart';
+import '../features/sales/pages/sale_detail_page.dart';
+import '../features/sales/pages/sale_history_page.dart';
+import '../features/sales/repositories/sale_repository.dart';
+import '../features/sales/viewmodels/quick_sale_view_model.dart';
+import '../features/sales/viewmodels/sale_detail_view_model.dart';
+import '../features/sales/viewmodels/sale_history_view_model.dart';
 
 GoRouter createRouter(SessionManager sessionManager) {
   return GoRouter(
@@ -41,6 +48,37 @@ GoRouter createRouter(SessionManager sessionManager) {
           create: (context) => ProductListViewModel(context.read<ProductRepository>())..loadProducts(),
           child: const ProductListPage(),
         ),
+      ),
+      GoRoute(
+        path: '/sales/history',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) => SaleHistoryViewModel(context.read<SaleRepository>())..loadSales(),
+          child: const SaleHistoryPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/sales/new',
+        builder: (context, state) => MultiProvider(
+          providers: [
+            ChangeNotifierProvider(
+              create: (context) => ProductListViewModel(context.read<ProductRepository>())..loadProducts(),
+            ),
+            ChangeNotifierProvider(
+              create: (context) => QuickSaleViewModel(context.read<SaleRepository>()),
+            ),
+          ],
+          child: const QuickSalePage(),
+        ),
+      ),
+      GoRoute(
+        path: '/sales/:id',
+        builder: (context, state) {
+          final saleId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) => SaleDetailViewModel(context.read<SaleRepository>()),
+            child: SaleDetailPage(saleId: saleId),
+          );
+        },
       ),
     ],
     errorBuilder: (context, state) => Scaffold(
