@@ -8,15 +8,12 @@ import controller.caja.CajaController;
 import controller.catalogo.CatalogoController;
 import controller.health.HealthController;
 import controller.producto.ProductoController;
+import controller.venta.VentaController;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.Executors;
 import rmi.RMIServiceLocator;
 
-/**
- * Servidor HTTP embebido de la API REST. Centraliza el enrutamiento inicial y
- * delega cada grupo de endpoints a su controlador.
- */
 public class ApiServer {
 
     private final RMIServiceLocator locator = new RMIServiceLocator();
@@ -25,6 +22,7 @@ public class ApiServer {
     private final CatalogoController catalogoController = new CatalogoController(locator);
     private final CajaController cajaController = new CajaController(locator);
     private final ProductoController productoController = new ProductoController(locator);
+    private final VentaController ventaController = new VentaController(locator);
 
     public void start() throws IOException {
         validarConfiguracion();
@@ -62,6 +60,8 @@ public class ApiServer {
                 cajaController.handle(exchange, path);
             } else if (path.startsWith("/api/productos")) {
                 productoController.handle(exchange, path);
+            } else if (path.startsWith("/api/ventas")) {
+                ventaController.handle(exchange, path);
             } else {
                 ResponseUtil.error(exchange, 404, "Endpoint no encontrado.");
             }

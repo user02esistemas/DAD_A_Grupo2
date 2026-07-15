@@ -32,11 +32,20 @@ public class ProductoController {
                 return;
             }
 
+            if (path.startsWith("/api/productos/") && path.endsWith("/precios")) {
+                if (PermissionGuard.requirePermission(exchange, Permisos.PRECIOS_LISTAR) == null) {
+                    return;
+                }
+                int productoId = extractId(path, "/api/productos/", "/precios");
+                ResponseUtil.ok(exchange, locator.productoService().listarPreciosPorProducto(productoId));
+                return;
+            }
+
             if (path.startsWith("/api/productos/") && path.endsWith("/stock")) {
                 if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_VER) == null) {
                     return;
                 }
-                int productoId = extractProductId(path, true);
+                int productoId = extractId(path, "/api/productos/", "/stock");
                 ResponseUtil.ok(exchange, locator.productoService().consultarStock(productoId));
                 return;
             }
@@ -45,7 +54,7 @@ public class ProductoController {
                 if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_VER) == null) {
                     return;
                 }
-                int productoId = extractProductId(path, false);
+                int productoId = extractId(path, "/api/productos/", null);
                 Object producto = locator.productoService().buscarProductoPorId(productoId);
                 if (producto == null) {
                     ResponseUtil.error(exchange, 404, "Producto no encontrado.");
@@ -63,10 +72,10 @@ public class ProductoController {
         }
     }
 
-    private int extractProductId(String path, boolean stockPath) {
-        String value = path.substring("/api/productos/".length());
-        if (stockPath) {
-            value = value.substring(0, value.length() - "/stock".length());
+    private int extractId(String path, String prefix, String suffix) {
+        String value = path.substring(prefix.length());
+        if (suffix != null) {
+            value = value.substring(0, value.length() - suffix.length());
         }
         return Integer.parseInt(value);
     }
