@@ -1,24 +1,112 @@
 package dao.venta;
 
 import config.ConexionBD;
+import dto.venta.DetalleVentaDTO;
 import dto.venta.VentaDTO;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.sql.Timestamp;
+import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 
 /**
- * DAO base de ventas. El flujo transaccional venta-detalle-stock sera completado
- * por el responsable del modulo comercial.
+ * DAO de ventas con flujo transaccional completo:
+ * inserta cabecera, detalles y descuenta stock en una sola transaccion.
  */
 public class VentaDAO {
 
     public VentaDTO registrar(VentaDTO venta) throws SQLException {
-        return venta;
+        Connection cn = null;
+        try {
+            cn = ConexionBD.obtenerConexion();
+            cn.setAutoCommit(false);
+
+            // 1. Insertar cabecera
+            String sqlCabecera = "INSERT INTO Ventas (Fecha, ClienteId, TrabajadorId, MetodoPagoId, "
+                    + "ComprobanteId, SesionCajaId, MontoTotal, Estado, CreatedAt) "
+                    + "VALUES (GETDATE(), ?, ?, ?, ?, ?, ?, 'REGISTRADA', GETDATE())";
+
+            int ventaId;
+            try (PreparedStatement ps = cn.prepareStatement(sqlCabecera, Statement.RETURN_GENERATED_KEYS)) {
+                if (venta.getClienteId() != null) {
+                    ps.setInt(1, venta.getClienteId());
+                } else {
+                    ps.setNull(1, Types.INTEGER);
+                }
+                ps.setInt(2, venta.getTrabajadorId());
+                ps.setInt(3, venta.getMetodoPagoId());
+                ps.setInt(4, venta.getComprobanteId());
+                if (venta.getSesionCajaId() != null) {
+                    ps.setInt(5, venta.getSesionCajaId());
+                } else {
+                    ps.setNull(5, Types.INTEGER);
+                }
+                ps.setBigDecimal(6, calcularTotal(venta.getDetalles()));
+                ps.executeUpdate();
+
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (keys.next()) {
+                        ventaId = keys.getInt(1);
+                    } else {
+                        throw new SQLException("No se pudo obtener el ID de la venta insertada.");
+                    }
+                }
+            }
+
+            // 2. Insertar detalles y descontar stock
+            String sqlDetalle = "INSERT INTO DetalleVentas (VentaId, ProductoId, Cantidad, PrecioUnitario, CreatedAt) "
+                    + "VALUES (?, ?, ?, ?, GETDATE())";
+            String sqlStock = "UPDATE Productos SET Stock = Stock - ? WHERE ProductoId = ? AND Stock >= ?";
+
+            for (DetalleVentaDTO detalle : venta.getDetalles()) {
+                try (PreparedStatement ps = cn.prepareStatement(sqlDetalle)) {
+                    ps.setInt(1, ventaId);
+                    ps.setInt(2, detalle.getProductoId());
+                    ps.setInt(3, detalle.getCantidad());
+                    ps.setBigDecimal(4, detalle.getPrecioUnitario());
+                    ps.executeUpdate();
+                }
+
+                try (PreparedStatement ps = cn.prepareStatement(sqlStock)) {
+                    ps.setInt(1, detalle.getCantidad());
+                    ps.setInt(2, detalle.getProductoId());
+                    ps.setInt(3, detalle.getCantidad());
+                    int rows = ps.executeUpdate();
+                    if (rows == 0) {
+                        throw new SQLException("Stock insuficiente para el producto ID " + detalle.getProductoId());
+                    }
+                }
+            }
+
+            cn.commit();
+            venta.setVentaId(ventaId);
+            return venta;
+
+        } catch (SQLException ex) {
+            if (cn != null) {
+                try { cn.rollback(); } catch (SQLException ignored) {}
+            }
+            throw ex;
+        } finally {
+            if (cn != null) {
+                try { cn.setAutoCommit(true); cn.close(); } catch (SQLException ignored) {}
+            }
+        }
+    }
+
+    private BigDecimal calcularTotal(List<DetalleVentaDTO> detalles) {
+        BigDecimal total = BigDecimal.ZERO;
+        for (DetalleVentaDTO d : detalles) {
+            BigDecimal precio = d.getPrecioUnitario() == null ? BigDecimal.ZERO : d.getPrecioUnitario();
+            total = total.add(precio.multiply(new BigDecimal(d.getCantidad())));
+        }
+        return total;
     }
 
     public List<VentaDTO> listar(Date fechaInicio, Date fechaFin) throws SQLException {

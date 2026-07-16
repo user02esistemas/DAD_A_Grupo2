@@ -60,6 +60,21 @@ public class ProductoController {
                 ResponseUtil.ok(exchange,
                         locator.productoService().consultarStock(productoId));
 
+            if (path.startsWith("/api/productos/") && path.endsWith("/precios")) {
+                if (PermissionGuard.requirePermission(exchange, Permisos.PRECIOS_LISTAR) == null) {
+                    return;
+                }
+                int productoId = extractId(path, "/api/productos/", "/precios");
+                ResponseUtil.ok(exchange, locator.productoService().listarPreciosPorProducto(productoId));
+                return;
+            }
+
+            if (path.startsWith("/api/productos/") && path.endsWith("/stock")) {
+                if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_VER) == null) {
+                    return;
+                }
+                int productoId = extractId(path, "/api/productos/", "/stock");
+                ResponseUtil.ok(exchange, locator.productoService().consultarStock(productoId));
                 return;
             }
 
@@ -273,5 +288,4 @@ public class ProductoController {
         return Integer.parseInt(value);
 
     }
-
 }

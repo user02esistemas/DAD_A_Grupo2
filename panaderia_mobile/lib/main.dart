@@ -6,6 +6,7 @@ import 'core/session/session_manager.dart';
 import 'core/storage/session_storage.dart';
 import 'features/auth/repositories/auth_repository.dart';
 import 'features/products/repositories/product_repository.dart';
+import 'features/sales/repositories/sale_repository.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -17,12 +18,14 @@ Future<void> main() async {
   final apiClient = ApiClient(sessionStorage: sessionStorage);
   final authRepository = AuthRepository(apiClient: apiClient, sessionManager: sessionManager);
   final productRepository = ProductRepository(apiClient: apiClient);
+  final saleRepository = SaleRepository(apiClient: apiClient);
 
   runApp(
     PanaderiaApp(
       sessionManager: sessionManager,
       authRepository: authRepository,
       productRepository: productRepository,
+      saleRepository: saleRepository,
     ),
   );
 }
