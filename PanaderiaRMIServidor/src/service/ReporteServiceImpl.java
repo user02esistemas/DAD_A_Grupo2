@@ -35,4 +35,9 @@ public class ReporteServiceImpl extends UnicastRemoteObject implements IReporteS
             throw new RemoteException("Error al generar reporte de ventas.", ex);
         }
     }
+
+    @Override
+    public List<ReporteVentaDTO> obtenerReporteVentas(String fecha) throws RemoteException {
+        return reporteDAO.obtenerReporteVentas(fecha);
+    } 
 }

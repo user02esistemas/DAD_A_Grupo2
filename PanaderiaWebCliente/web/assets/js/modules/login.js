@@ -1,10 +1,10 @@
-import { login, redirectIfAuthenticated } from '../core/auth.js';
+import { apiPost } from '../core/api.js';
 import { routes } from '../core/config.js';
 import { toastError, toastSuccess } from '../core/toast.js';
+// Importamos tu función centralizada
+import { saveSession } from '../core/storage.js'; 
 
 document.addEventListener('DOMContentLoaded', () => {
-    redirectIfAuthenticated();
-
     const form = document.getElementById('loginForm');
     const button = document.getElementById('loginButton');
 
@@ -17,11 +17,21 @@ document.addEventListener('DOMContentLoaded', () => {
         const password = String(formData.get('password') || '');
 
         try {
-            await login(nombreUsuario, password);
-            toastSuccess('Ingreso correcto. Redirigiendo al panel...', 'Bienvenido');
+            // 1. Llamamos al login
+            const sesion = await apiPost('/api/auth/login', { 
+                nombreUsuario: nombreUsuario, 
+                password: password 
+            });
+            
+            // 2. Usamos tu función centralizada para guardar la sesión
+            // Esto asegura que se usen las mismas llaves que definiste en storage.js
+            saveSession(sesion);
+
+            toastSuccess('Ingreso correcto. Redirigiendo...', 'Bienvenido');
             window.location.href = routes.dashboard;
+            
         } catch (error) {
-            toastError(error.message || 'No se pudo iniciar sesi\u00f3n.');
+            toastError(error.message || 'Credenciales incorrectas');
         } finally {
             setLoading(button, false);
         }
