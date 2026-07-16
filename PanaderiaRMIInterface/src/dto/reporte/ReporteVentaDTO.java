@@ -77,4 +77,10 @@ public class ReporteVentaDTO implements Serializable {
     public void setMontoTotal(BigDecimal montoTotal) {
         this.montoTotal = montoTotal;
     }
+    
+    public ReporteVentaDTO(Date fecha, BigDecimal total) {
+        this.fecha = fecha;
+        this.montoTotal = montoTotal;
+    }
+    
 }

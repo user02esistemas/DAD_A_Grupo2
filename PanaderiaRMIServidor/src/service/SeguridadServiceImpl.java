@@ -39,19 +39,28 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
 
         try {
             UsuarioDTO usuario = usuarioDAO.buscarPorNombreUsuario(login.getNombreUsuario());
+
             if (usuario == null) {
+                System.out.println("DEBUG: Usuario no existe -> " + login.getNombreUsuario());
                 return null;
             }
 
             String hashIngresado = sha256(login.getPassword());
+
+            // Log para ver qué está pasando realmente
+            System.out.println("DEBUG: Hash calculado: " + hashIngresado);
+            System.out.println("DEBUG: Hash en BD:     " + usuario.getPasswordHash());
+
             if (!hashIngresado.equalsIgnoreCase(usuario.getPasswordHash())) {
+                System.out.println("DEBUG: Los hashes no coinciden.");
                 return null;
             }
 
             List<RolDTO> roles = rolDAO.listarPorUsuario(usuario.getUsuarioId());
             List<PermisoDTO> permisos = permisoDAO.listarPorUsuario(usuario.getUsuarioId());
+
             usuario.setRoles(roles);
-            usuario.setPasswordHash(null);
+            usuario.setPasswordHash(null); // Limpiamos el hash antes de enviarlo
 
             SesionDTO sesion = new SesionDTO(usuario);
             sesion.setRoles(roles);
