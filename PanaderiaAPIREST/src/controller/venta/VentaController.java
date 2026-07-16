@@ -15,10 +15,13 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import rmi.RMIServiceLocator;
+import security.AuthContext;
 import security.PermissionGuard;
 import security.Permisos;
 
-/** Controlador REST de ventas. Consume IVentaService por RMI. */
+/**
+ * Controlador REST de ventas. Consume IVentaService por RMI.
+ */
 public class VentaController {
 
     private final RMIServiceLocator locator;
@@ -32,10 +35,21 @@ public class VentaController {
             String method = exchange.getRequestMethod();
 
             if ("POST".equalsIgnoreCase(method) && "/api/ventas".equals(path)) {
-                if (PermissionGuard.requirePermission(exchange, Permisos.VENTAS_CREAR) == null) {
+                AuthContext auth = PermissionGuard.requirePermission(exchange, Permisos.VENTAS_CREAR);
+                if (auth == null) {
                     return;
                 }
+                // 1. Obtener el trabajadorId desde el token
+                int usuarioId = auth.getUsuarioId();
+                int trabajadorId = locator.personaService().obtenerTrabajadorIdPorUsuarioId(usuarioId);
+
+                // 2. Parsear el JSON recibido
                 VentaDTO venta = parseVenta(RequestUtil.readBody(exchange));
+
+                // 3. SOBRESCRIBIR el trabajadorId (incluso si el cliente envió otro, lo ignoramos)
+                venta.setTrabajadorId(trabajadorId);
+
+                // 4. Registrar la venta
                 ResponseUtil.created(exchange, locator.ventaService().registrarVenta(venta));
                 return;
             }
@@ -121,7 +135,10 @@ public class VentaController {
         return detalles;
     }
 
-    /** Extrae el contenido crudo (sin corchetes) de un array JSON de primer nivel. */
+    /**
+     * Extrae el contenido crudo (sin corchetes) de un array JSON de primer
+     * nivel.
+     */
     private String extractArrayField(String json, String fieldName) {
         if (json == null) {
             return null;
@@ -154,7 +171,9 @@ public class VentaController {
         return null;
     }
 
-    /** Divide el contenido de un array JSON en sus objetos {..} de primer nivel. */
+    /**
+     * Divide el contenido de un array JSON en sus objetos {..} de primer nivel.
+     */
     private List<String> splitJsonObjects(String arrayContent) {
         List<String> result = new ArrayList<String>();
         int depth = 0;
