@@ -233,6 +233,9 @@ async function viewProduct(id) {
         document.getElementById('modalDescripcion').textContent =
             product.descripcion || '';
 
+        document.getElementById('modalPrecios').innerHTML =
+            renderPrices(product.precios || []);
+
         openProductModal();
 
     } catch (error) {
@@ -262,6 +265,21 @@ async function deleteProduct(id) {
         toastError(error.message);
 
     }
+
+}
+
+function renderPrices(prices) {
+
+    if (!Array.isArray(prices) || prices.length === 0) {
+        return '<span class="text-stone-500">Sin precios registrados.</span>';
+    }
+
+    return prices.map((price) => `
+        <div class="flex items-center justify-between border-b border-stone-100 py-1 last:border-0">
+            <span>${escapeHtml(price.nombrePrecio || 'Precio')}</span>
+            <strong>S/ ${Number(price.precio || 0).toFixed(2)}</strong>
+        </div>
+    `).join('');
 
 }
 

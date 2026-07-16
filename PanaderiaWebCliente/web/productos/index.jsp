@@ -104,6 +104,11 @@
                 <div id="modalDescripcion"></div>
             </div>
 
+            <div class="col-span-2">
+                <label class="text-xs text-stone-500">Precios</label>
+                <div id="modalPrecios"></div>
+            </div>
+
         </div>
 
         <div class="flex justify-end border-t px-6 py-4">

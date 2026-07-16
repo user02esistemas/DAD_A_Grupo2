@@ -141,6 +141,35 @@
 
                     </div>
 
+                    <div>
+
+                        <label class="block mb-2 font-semibold">
+                            Tipo de precio
+                        </label>
+
+                        <select
+                            id="nombrePrecio"
+                            class="form-input">
+
+                        </select>
+
+                    </div>
+
+                    <div>
+
+                        <label class="block mb-2 font-semibold">
+                            Precio principal
+                        </label>
+
+                        <input
+                            id="precio"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            class="form-input">
+
+                    </div>
+
                 </div>
 
                 <div class="mt-8 flex justify-end gap-3">
