@@ -13,7 +13,7 @@ public final class ServidorConfig {
     public static final int RMI_PORT = getIntEnv("RMI_PORT", 3240);
 
     public static final String DB_HOST = getEnv("DB_HOST", "localhost");
-    public static final String DB_INSTANCE = getEnv("DB_INSTANCE", "SQLEXPRESS");
+    public static final String DB_INSTANCE = getEnv("DB_INSTANCE", "MSSQLSERVER");
     public static final String DB_NAME = getEnv("DB_NAME", "DonAndresAPP");
     public static final String DB_USER = getEnv("DB_USER", "sa");
     public static final String DB_PASSWORD = getEnv("DB_PASSWORD", "dba");

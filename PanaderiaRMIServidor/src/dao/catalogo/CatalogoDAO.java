@@ -14,6 +14,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.sql.Statement;
 
 /** DAO de consultas de catalogos comunes usados por varios modulos. */
 public class CatalogoDAO {
@@ -37,6 +38,109 @@ public class CatalogoDAO {
             }
         }
         return lista;
+    }
+    
+    public CategoriaDTO buscarCategoriaPorId(Integer categoriaId) throws SQLException {
+
+        String sql = "SELECT CategoriaId, Nombre, Descripcion, CreatedAt, UpdatedAt, DeletedAt "
+                + "FROM Categorias "
+                + "WHERE CategoriaId = ? "
+                + "AND DeletedAt IS NULL";
+
+        try (Connection cn = ConexionBD.obtenerConexion();
+                PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, categoriaId);
+
+            try (ResultSet rs = ps.executeQuery()) {
+
+                if (rs.next()) {
+
+                    CategoriaDTO dto = new CategoriaDTO();
+
+                    dto.setCategoriaId(
+                            rs.getInt("CategoriaId"));
+
+                    dto.setNombre(
+                            rs.getString("Nombre"));
+
+                    dto.setDescripcion(
+                            rs.getString("Descripcion"));
+
+                    dto.setCreatedAt(
+                            rs.getTimestamp("CreatedAt"));
+
+                    dto.setUpdatedAt(
+                            rs.getTimestamp("UpdatedAt"));
+
+                    dto.setDeletedAt(
+                            rs.getTimestamp("DeletedAt"));
+
+                    return dto;
+                }
+            }
+        }
+
+        return null;
+    }
+    
+    public CategoriaDTO registrarCategoria(CategoriaDTO categoria) throws SQLException {
+        String sql = "INSERT INTO Categorias (Nombre, Descripcion, CreatedAt) "
+                + "VALUES (?, ?, GETDATE())";
+
+        try (Connection cn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = cn.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
+
+            ps.setString(1, categoria.getNombre());
+            ps.setString(2, categoria.getDescripcion());
+
+            ps.executeUpdate();
+
+            try (ResultSet rs = ps.getGeneratedKeys()) {
+                if (rs.next()) {
+                    categoria.setCategoriaId(rs.getInt(1));
+                }
+            }
+
+            return categoria;
+        }
+    }
+    
+    public CategoriaDTO actualizarCategoria(CategoriaDTO categoria) throws SQLException {
+        String sql = "UPDATE Categorias "
+                + "SET Nombre = ?, "
+                + "Descripcion = ?, "
+                + "UpdatedAt = GETDATE() "
+                + "WHERE CategoriaId = ? "
+                + "AND DeletedAt IS NULL";
+
+        try (Connection cn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setString(1, categoria.getNombre());
+            ps.setString(2, categoria.getDescripcion());
+            ps.setInt(3, categoria.getCategoriaId());
+
+            ps.executeUpdate();
+
+            return categoria;
+        }
+    }
+    
+    public boolean eliminarCategoria(Integer categoriaId) throws SQLException {
+
+        String sql = "UPDATE Categorias "
+                + "SET DeletedAt = GETDATE() "
+                + "WHERE CategoriaId = ? "
+                + "AND DeletedAt IS NULL";
+
+        try (Connection cn = ConexionBD.obtenerConexion();
+             PreparedStatement ps = cn.prepareStatement(sql)) {
+
+            ps.setInt(1, categoriaId);
+
+            return ps.executeUpdate() > 0;
+        }
     }
 
     public List<UnidadMedidaDTO> listarUnidadesMedida() throws SQLException {

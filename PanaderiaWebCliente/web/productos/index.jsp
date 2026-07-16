@@ -16,10 +16,15 @@
                     <p class="text-sm font-bold uppercase tracking-wide text-pan-600">Modulo productos</p>
                     <h1 class="text-3xl font-black text-stone-900">Listado de productos</h1>
                 </div>
-                <button class="btn-primary" data-permission="productos.crear" type="button">
+                <a
+                    href="<%=request.getContextPath()%>/productos/nuevo.jsp"
+                    class="btn-primary"
+                    data-permission="productos.crear">
+
                     <i class="bi bi-plus-circle"></i>
                     Nuevo producto
-                </button>
+
+                </a>
             </section>
 
             <section class="card overflow-hidden">
@@ -51,6 +56,69 @@
             </section>
         </main>
     </div>
+        
+        <!-- Modal Ver Producto -->
+<div id="productModal"
+     class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+
+    <div class="w-full max-w-2xl rounded-2xl bg-white shadow-2xl">
+
+        <div class="flex items-center justify-between border-b px-6 py-4">
+
+            <h2 class="text-xl font-black">
+                Información del producto
+            </h2>
+
+            <button id="closeProductModal"
+                    class="text-2xl text-stone-500 hover:text-black"
+                    type="button">
+                &times;
+            </button>
+
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 p-6">
+
+            <div>
+                <label class="text-xs text-stone-500">Nombre</label>
+                <div id="modalNombre" class="font-bold"></div>
+            </div>
+
+            <div>
+                <label class="text-xs text-stone-500">Categoría</label>
+                <div id="modalCategoria"></div>
+            </div>
+
+            <div>
+                <label class="text-xs text-stone-500">Unidad</label>
+                <div id="modalUnidad"></div>
+            </div>
+
+            <div>
+                <label class="text-xs text-stone-500">Stock</label>
+                <div id="modalStock"></div>
+            </div>
+
+            <div class="col-span-2">
+                <label class="text-xs text-stone-500">Descripción</label>
+                <div id="modalDescripcion"></div>
+            </div>
+
+        </div>
+
+        <div class="flex justify-end border-t px-6 py-4">
+
+            <button id="closeProductButton"
+                    class="btn-secondary"
+                    type="button">
+                Cerrar
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
 
     <%@ include file="../WEB-INF/fragments/scripts.jspf" %>
     <script type="module" src="<%= request.getContextPath() %>/assets/js/modules/productos.js"></script>

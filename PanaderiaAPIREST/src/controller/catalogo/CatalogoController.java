@@ -1,6 +1,9 @@
 package controller.catalogo;
 
 import com.sun.net.httpserver.HttpExchange;
+import dto.catalogo.CategoriaDTO;
+import http.JsonUtil;
+import http.RequestUtil;
 import http.ResponseUtil;
 import java.io.IOException;
 import rmi.RMIServiceLocator;
@@ -20,64 +23,342 @@ public class CatalogoController {
     }
 
     public void handle(HttpExchange exchange, String path) throws IOException {
-        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
-            ResponseUtil.error(exchange, 405, "Metodo no permitido.");
-            return;
-        }
-        AuthContext auth = PermissionGuard.requireAuth(exchange);
-        if (auth == null) {
-            return;
-        }
 
         try {
-            if ("/api/catalogos/categorias".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
+
+            String method = exchange.getRequestMethod();
+
+            /* =========================
+               LISTAR CATEGORIAS
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/categorias".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
                     return;
                 }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarCategorias());
-            } else if ("/api/catalogos/unidades-medida".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.UNIDADES_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarUnidadesMedida());
-            } else if ("/api/catalogos/metodos-pago".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarMetodosPago());
-            } else if ("/api/catalogos/comprobantes".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarComprobantes());
-            } else if ("/api/catalogos/tipos-documento".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarTiposDocumento());
-            } else if ("/api/catalogos/cargos".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarCargos());
-            } else if ("/api/catalogos/nombres-precio".equals(path)) {
-                if (!requireCatalogoPermission(exchange, auth, Permisos.CATEGORIAS_LISTAR)) {
-                    return;
-                }
-                ResponseUtil.ok(exchange, locator.catalogoService().listarNombresPrecio());
-            } else {
-                ResponseUtil.error(exchange, 404, "Endpoint de catalogo no encontrado.");
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService().listarCategorias());
+
+                return;
             }
+
+
+            /* =========================
+               BUSCAR CATEGORIA POR ID
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && path.startsWith("/api/catalogos/categorias/")) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                int categoriaId = extractCategoriaId(path);
+
+                CategoriaDTO categoria =
+                        locator.catalogoService()
+                                .buscarCategoriaPorId(categoriaId);
+
+                if (categoria == null) {
+
+                    ResponseUtil.error(exchange, 404,
+                            "Categoria no encontrada.");
+
+                    return;
+                }
+
+                ResponseUtil.ok(exchange, categoria);
+
+                return;
+            }
+
+
+            /* =========================
+               REGISTRAR CATEGORIA
+            ========================== */
+            if ("POST".equalsIgnoreCase(method)
+                    && "/api/catalogos/categorias".equals(path)) {
+
+                AuthContext auth =
+                        PermissionGuard.requirePermission(exchange,
+                                Permisos.CATEGORIAS_CREAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                CategoriaDTO categoria =
+                        parseCategoria(RequestUtil.readBody(exchange));
+
+                ResponseUtil.created(exchange,
+                        locator.catalogoService()
+                                .registrarCategoria(categoria));
+
+                return;
+            }
+
+
+            /* =========================
+               ACTUALIZAR CATEGORIA
+            ========================== */
+            if ("PUT".equalsIgnoreCase(method)
+                    && "/api/catalogos/categorias".equals(path)) {
+
+                AuthContext auth =
+                        PermissionGuard.requirePermission(exchange,
+                                Permisos.CATEGORIAS_EDITAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                String body = RequestUtil.readBody(exchange);
+
+                CategoriaDTO categoria =
+                        parseCategoria(body);
+
+                Integer categoriaId =
+                        JsonUtil.getIntegerField(body, "categoriaId");
+
+                if (categoriaId == null) {
+
+                    ResponseUtil.error(exchange, 400,
+                            "El id de la categoria es obligatorio.");
+
+                    return;
+                }
+
+                categoria.setCategoriaId(categoriaId);
+
+                CategoriaDTO actualizada =
+                        locator.catalogoService()
+                                .actualizarCategoria(categoria);
+
+                if (actualizada == null) {
+
+                    ResponseUtil.error(exchange, 404,
+                            "Categoria no encontrada.");
+
+                    return;
+                }
+
+                ResponseUtil.ok(exchange, actualizada);
+
+                return;
+            }
+
+
+            /* =========================
+               ELIMINAR CATEGORIA
+            ========================== */
+            if ("DELETE".equalsIgnoreCase(method)
+                    && path.startsWith("/api/catalogos/categorias/")) {
+
+                AuthContext auth =
+                        PermissionGuard.requirePermission(exchange,
+                                Permisos.CATEGORIAS_ELIMINAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                int categoriaId =
+                        extractCategoriaId(path);
+
+                boolean eliminado =
+                        locator.catalogoService()
+                                .eliminarCategoria(categoriaId);
+
+                if (!eliminado) {
+
+                    ResponseUtil.error(exchange, 404,
+                            "Categoria no encontrada.");
+
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        "Categoria eliminada correctamente.");
+
+                return;
+            }
+
+
+            /* =========================
+               UNIDADES DE MEDIDA
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/unidades-medida".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.UNIDADES_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarUnidadesMedida());
+
+                return;
+            }
+
+
+            /* =========================
+               METODOS DE PAGO
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/metodos-pago".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarMetodosPago());
+
+                return;
+            }
+
+
+            /* =========================
+               COMPROBANTES
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/comprobantes".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarComprobantes());
+
+                return;
+            }
+
+
+            /* =========================
+               TIPOS DOCUMENTO
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/tipos-documento".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarTiposDocumento());
+
+                return;
+            }
+
+
+            /* =========================
+               CARGOS
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/cargos".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarCargos());
+
+                return;
+            }
+
+
+            /* =========================
+               NOMBRES PRECIO
+            ========================== */
+            if ("GET".equalsIgnoreCase(method)
+                    && "/api/catalogos/nombres-precio".equals(path)) {
+
+                if (PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_LISTAR) == null) {
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        locator.catalogoService()
+                                .listarNombresPrecio());
+
+                return;
+            }
+
+
+            ResponseUtil.error(exchange, 404,
+                    "Endpoint de catalogo no encontrado.");
+
+
+        } catch (NumberFormatException ex) {
+
+            ResponseUtil.error(exchange, 400,
+                    "El id de la categoria no es valido.");
+
+
+        } catch (IllegalArgumentException ex) {
+
+            ResponseUtil.error(exchange, 400,
+                    ex.getMessage());
+
+
         } catch (Exception ex) {
-            ResponseUtil.error(exchange, 500, "Error al consultar catalogos: " + ex.getMessage());
+
+            ResponseUtil.error(exchange, 500,
+                    "Error al consultar catalogos: "
+                    + ex.getMessage());
+
         }
+
     }
 
-    private boolean requireCatalogoPermission(HttpExchange exchange, AuthContext auth, String permiso) throws IOException {
-        if (!auth.tienePermiso(permiso)) {
-            ResponseUtil.error(exchange, 403, "No tiene permiso para esta accion.");
-            return false;
+
+    private CategoriaDTO parseCategoria(String json) {
+
+        CategoriaDTO dto = new CategoriaDTO();
+
+        String nombre =
+                JsonUtil.getStringField(json, "nombre");
+
+        if (nombre == null || nombre.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "El nombre es obligatorio.");
+
         }
-        return true;
+
+        dto.setNombre(nombre);
+
+        dto.setDescripcion(
+                JsonUtil.getStringField(json, "descripcion"));
+
+        return dto;
     }
+
+
+    private int extractCategoriaId(String path) {
+
+        String value =
+                path.substring(
+                        "/api/catalogos/categorias/".length());
+
+        return Integer.parseInt(value);
+    }
+
 }
