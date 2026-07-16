@@ -1,6 +1,7 @@
 package dao.producto;
 
 import config.ConexionBD;
+import dto.common.PageDTO;
 import dto.producto.ProductoDTO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -35,6 +36,52 @@ public class ProductoDAO {
             }
         }
         return lista;
+    }
+
+    public PageDTO listarPaginado(String texto, Integer categoriaId, Boolean stockBajo, String estado,
+            int page, int size, String sort, String dir) throws SQLException {
+        String filtro = texto == null ? "" : texto.trim();
+        int pagina = Math.max(page, 1);
+        int tamanio = Math.max(1, Math.min(size, 100));
+        int offset = (pagina - 1) * tamanio;
+        String where = " WHERE " + estadoCondition(estado) + " "
+                + "AND (? = '' OR p.Nombre LIKE ? OR p.Descripcion LIKE ? OR c.Nombre LIKE ?) "
+                + "AND (? IS NULL OR p.CategoriaId = ?) "
+                + "AND (? = 0 OR ISNULL(p.Stock, 0) <= 5) ";
+        String from = " FROM Productos p "
+                + "INNER JOIN Categorias c ON p.CategoriaId = c.CategoriaId "
+                + "INNER JOIN UnidadesMedida u ON p.UnidadMedidaId = u.UnidadMedidaId ";
+        String select = "SELECT p.ProductoId, p.Nombre, p.Descripcion, p.CategoriaId, c.Nombre AS CategoriaNombre, "
+                + "p.Stock, p.UnidadVentaMinima, p.UnidadMedidaId, u.Nombre AS UnidadMedidaNombre, "
+                + "u.Abreviatura AS UnidadMedidaAbreviatura, p.Medida, p.Foto, p.CreatedAt, p.UpdatedAt, p.DeletedAt ";
+        String sql = select + from + where + " ORDER BY " + productoSort(sort) + " " + direction(dir)
+                + " OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        String countSql = "SELECT COUNT(*)" + from + where;
+        List<ProductoDTO> lista = new ArrayList<ProductoDTO>();
+        int total;
+
+        try (Connection cn = ConexionBD.obtenerConexion()) {
+            try (PreparedStatement ps = cn.prepareStatement(sql)) {
+                setProductoPagedParams(ps, filtro, categoriaId, stockBajo);
+                ps.setInt(8, offset);
+                ps.setInt(9, tamanio);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lista.add(mapearProducto(rs));
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = cn.prepareStatement(countSql)) {
+                setProductoPagedParams(ps, filtro, categoriaId, stockBajo);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    total = rs.getInt(1);
+                }
+            }
+        }
+
+        return new PageDTO(lista, pagina, tamanio, total);
     }
 
     public ProductoDTO buscarPorId(int productoId) throws SQLException {
@@ -130,6 +177,23 @@ public class ProductoDAO {
         return ps.executeUpdate() > 0;
     }
     }
+
+    public boolean actualizarFoto(int productoId, String foto) throws SQLException {
+
+    String sql = "UPDATE Productos SET Foto = ?, UpdatedAt = GETDATE() "
+            + "WHERE ProductoId = ? AND DeletedAt IS NULL";
+
+    try (
+        Connection cn = ConexionBD.obtenerConexion();
+        PreparedStatement ps = cn.prepareStatement(sql)
+    ) {
+
+        ps.setString(1, foto);
+        ps.setInt(2, productoId);
+
+        return ps.executeUpdate() > 0;
+    }
+    }
     
     public boolean eliminar(int productoId) throws SQLException {
 
@@ -166,5 +230,69 @@ public class ProductoDAO {
         dto.setUpdatedAt(rs.getTimestamp("UpdatedAt"));
         dto.setDeletedAt(rs.getTimestamp("DeletedAt"));
         return dto;
+    }
+
+    public boolean activar(int productoId) throws SQLException {
+
+    String sql = "UPDATE Productos SET DeletedAt = NULL, UpdatedAt = GETDATE() "
+            + "WHERE ProductoId = ? AND DeletedAt IS NOT NULL";
+
+    try (
+        Connection cn = ConexionBD.obtenerConexion();
+        PreparedStatement ps = cn.prepareStatement(sql)
+    ) {
+
+        ps.setInt(1, productoId);
+
+        return ps.executeUpdate() > 0;
+    }
+    }
+
+    private void setProductoPagedParams(PreparedStatement ps, String filtro, Integer categoriaId, Boolean stockBajo)
+            throws SQLException {
+        String like = "%" + filtro + "%";
+        boolean bajo = stockBajo != null && stockBajo.booleanValue();
+        ps.setString(1, filtro);
+        ps.setString(2, like);
+        ps.setString(3, like);
+        ps.setString(4, like);
+        if (categoriaId == null) {
+            ps.setNull(5, java.sql.Types.INTEGER);
+            ps.setNull(6, java.sql.Types.INTEGER);
+        } else {
+            ps.setInt(5, categoriaId);
+            ps.setInt(6, categoriaId);
+        }
+        ps.setInt(7, bajo ? 1 : 0);
+    }
+
+    private String productoSort(String sort) {
+        if ("productoId".equalsIgnoreCase(sort)) {
+            return "p.ProductoId";
+        }
+        if ("stock".equalsIgnoreCase(sort)) {
+            return "p.Stock";
+        }
+        if ("categoriaNombre".equalsIgnoreCase(sort)) {
+            return "c.Nombre";
+        }
+        if ("updatedAt".equalsIgnoreCase(sort)) {
+            return "p.UpdatedAt";
+        }
+        return "p.ProductoId";
+    }
+
+    private String direction(String dir) {
+        return "asc".equalsIgnoreCase(dir) ? "ASC" : "DESC";
+    }
+
+    private String estadoCondition(String estado) {
+        if ("inactivos".equalsIgnoreCase(estado)) {
+            return "p.DeletedAt IS NOT NULL";
+        }
+        if ("todos".equalsIgnoreCase(estado)) {
+            return "1 = 1";
+        }
+        return "p.DeletedAt IS NULL";
     }
 }

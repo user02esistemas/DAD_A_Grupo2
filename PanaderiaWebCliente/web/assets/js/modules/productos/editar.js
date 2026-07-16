@@ -1,204 +1,185 @@
-import { apiGet, apiPost, apiPut, ApiError } from "../../core/api.js";
-import { toastSuccess, toastError } from "../../core/toast.js";
+import { API_BASE_URL } from '../../core/config.js';
+import { apiDelete, apiGet, apiPost, apiPut, ApiError } from '../../core/api.js';
+import { setupImageInput } from '../../core/image-input.js';
+import { setupProductPrices } from '../../core/product-prices.js';
+import { toastSuccess, toastError } from '../../core/toast.js';
 
-document.addEventListener("DOMContentLoaded", async () => {
-    const params = new URLSearchParams(window.location.search);
-    const productoId = params.get("id");
+let imageInput;
+let priceManager;
+let currentPhoto = null;
 
+document.addEventListener('DOMContentLoaded', async () => {
+    const productoId = new URLSearchParams(window.location.search).get('id');
     if (!productoId) {
-        toastError("No se recibió el producto a editar.");
+        toastError('No se recibió el producto a editar.');
         return;
     }
 
-    document.getElementById("productoId").value = productoId;
+    imageInput = setupImageInput({
+        fileInputId: 'fotoArchivo',
+        previewId: 'fotoPreview',
+        placeholderId: 'fotoPlaceholder',
+        removeButtonId: 'removePhotoButton',
+        onError: toastError
+    });
 
+    document.getElementById('productoId').value = productoId;
     await cargarCategorias();
     await cargarUnidades();
-    await cargarNombresPrecio();
+    const nombresPrecio = await cargarNombresPrecio();
+    priceManager = setupProductPrices({
+        containerId: 'priceRows',
+        addButtonId: 'addPriceButton',
+        priceTypes: nombresPrecio,
+        onError: toastError
+    });
     await cargarProducto(productoId);
 
-    document
-        .getElementById("saveButton")
-        .addEventListener("click", actualizarProducto);
+    document.getElementById('saveButton').addEventListener('click', actualizarProducto);
 });
 
 async function cargarCategorias() {
     try {
-        const categorias = await apiGet("/api/catalogos/categorias");
-        const select = document.getElementById("categoria");
-        select.innerHTML = "<option value=''>Seleccione...</option>";
-
-        categorias.forEach(categoria => {
-            select.innerHTML += `
-                <option value="${categoria.categoriaId}">
-                    ${categoria.nombre}
-                </option>
-            `;
-        });
+        const categorias = await apiGet('/api/catalogos/categorias');
+        llenarSelect('categoria', categorias, 'categoriaId', 'nombre', 'Seleccione');
     } catch (error) {
-        toastError("No se pudieron cargar las categorías.");
+        toastError('No se pudieron cargar las categorías.');
     }
 }
 
 async function cargarUnidades() {
     try {
-        const unidades = await apiGet("/api/catalogos/unidades-medida");
-        const select = document.getElementById("unidadMedida");
-        select.innerHTML = "<option value=''>Seleccione...</option>";
-
-        unidades.forEach(unidad => {
-            select.innerHTML += `
-                <option value="${unidad.unidadMedidaId}">
-                    ${unidad.nombre}
-                </option>
-            `;
-        });
+        const unidades = await apiGet('/api/catalogos/unidades-medida');
+        llenarSelect('unidadMedida', unidades, 'unidadMedidaId', 'nombre', 'Seleccione');
     } catch (error) {
-        toastError("No se pudieron cargar las unidades de medida.");
+        toastError('No se pudieron cargar las unidades de medida.');
     }
 }
 
 async function cargarNombresPrecio() {
     try {
-        const nombres = await apiGet("/api/catalogos/nombres-precio");
-        const select = document.getElementById("nombrePrecio");
-        select.innerHTML = "<option value=''>Sin precio principal</option>";
-
-        nombres.forEach(nombre => {
-            select.innerHTML += `
-                <option value="${nombre.nombreId}">
-                    ${nombre.nombre}
-                </option>
-            `;
-        });
+        return await apiGet('/api/catalogos/nombres-precio');
     } catch (error) {
-        toastError("No se pudieron cargar los tipos de precio.");
+        toastError('No se pudieron cargar los tipos de precio.');
+        return [];
     }
 }
 
 async function cargarProducto(id) {
     try {
         const producto = await apiGet(`/api/productos/${id}`);
+        currentPhoto = producto.foto || null;
 
-        document.getElementById("nombre").value = producto.nombre || "";
-        document.getElementById("descripcion").value = producto.descripcion || "";
-        document.getElementById("categoria").value = producto.categoriaId;
-        document.getElementById("stock").value = producto.stock;
-        document.getElementById("unidadVentaMinima").value = producto.unidadVentaMinima;
-        document.getElementById("unidadMedida").value = producto.unidadMedidaId;
-        document.getElementById("medida").value = producto.medida;
-        document.getElementById("foto").value = producto.foto || "";
-
-        const precios = Array.isArray(producto.precios) ? producto.precios : [];
-        renderPreciosActuales(precios);
-
-        if (precios.length > 0) {
-            const principal = precios[0];
-            document.getElementById("precioId").value = principal.precioId;
-            document.getElementById("nombrePrecio").value = principal.nombreId;
-            document.getElementById("precio").value = principal.precio;
-        }
+        document.getElementById('nombre').value = producto.nombre || '';
+        document.getElementById('descripcion').value = producto.descripcion || '';
+        document.getElementById('categoria').value = producto.categoriaId;
+        document.getElementById('stock').value = producto.stock;
+        document.getElementById('unidadVentaMinima').value = producto.unidadVentaMinima;
+        document.getElementById('unidadMedida').value = producto.unidadMedidaId;
+        document.getElementById('medida').value = producto.medida;
+        imageInput.setExistingImage(imageUrl(currentPhoto));
+        priceManager.setRows(producto.precios || []);
     } catch (error) {
-        toastError("No se pudo cargar el producto.");
+        toastError('No se pudo cargar el producto.');
     }
 }
 
 async function actualizarProducto() {
-    const producto = {
-        productoId: parseInt(document.getElementById("productoId").value),
-        nombre: document.getElementById("nombre").value.trim(),
-        descripcion: document.getElementById("descripcion").value.trim(),
-        categoriaId: parseInt(document.getElementById("categoria").value),
-        stock: parseInt(document.getElementById("stock").value),
-        unidadVentaMinima: parseInt(document.getElementById("unidadVentaMinima").value),
-        unidadMedidaId: parseInt(document.getElementById("unidadMedida").value),
-        medida: parseFloat(document.getElementById("medida").value || 0),
-        foto: document.getElementById("foto").value.trim()
-    };
-
-    if (!producto.nombre) {
-        toastError("Ingrese el nombre del producto.");
-        return;
-    }
-
-    if (isNaN(producto.categoriaId)) {
-        toastError("Seleccione una categoría.");
-        return;
-    }
-
-    if (isNaN(producto.unidadMedidaId)) {
-        toastError("Seleccione una unidad de medida.");
+    const producto = leerProducto();
+    if (!validarProducto(producto)) {
         return;
     }
 
     try {
-        const precio = obtenerPrecioOpcional();
-
+        const precios = priceManager.getRows();
+        const eliminados = priceManager.getDeletedPriceIds();
         await apiPut(`/api/productos/${producto.productoId}`, producto);
 
-        if (precio) {
-            const precioId = parseInt(document.getElementById("precioId").value);
-            if (isNaN(precioId)) {
-                await apiPost(`/api/productos/${producto.productoId}/precios`, precio);
+        for (const precioId of eliminados) {
+            await apiDelete(`/api/productos/${producto.productoId}/precios/${precioId}`);
+        }
+
+        for (const precio of precios) {
+            if (precio.precioId) {
+                await apiPut(`/api/productos/${producto.productoId}/precios/${precio.precioId}`, {
+                    nombreId: precio.nombreId,
+                    precio: precio.precio
+                });
             } else {
-                await apiPut(`/api/productos/${producto.productoId}/precios/${precioId}`, precio);
+                await apiPost(`/api/productos/${producto.productoId}/precios`, {
+                    nombreId: precio.nombreId,
+                    precio: precio.precio
+                });
             }
         }
 
-        toastSuccess("Producto actualizado correctamente.");
-
-        setTimeout(() => {
-            window.location.href = "index.jsp";
-        }, 700);
-    } catch (error) {
-        if (error instanceof ApiError) {
-            toastError(error.message);
-        } else {
-            toastError(error.message || "No se pudo actualizar el producto.");
+        const imagen = imageInput ? await imageInput.getSelectedImage() : null;
+        if (imagen) {
+            await apiPost(`/api/productos/${producto.productoId}/imagen`, { imagen });
+        } else if (imageInput && imageInput.isRemoved() && currentPhoto) {
+            await apiDelete(`/api/productos/${producto.productoId}/imagen`);
         }
+
+        toastSuccess('Producto actualizado correctamente.');
+        setTimeout(() => { window.location.href = 'index.jsp'; }, 700);
+    } catch (error) {
+        toastError(error instanceof ApiError ? error.message : error.message || 'No se pudo actualizar el producto.');
     }
 }
 
-function obtenerPrecioOpcional() {
-    const nombreId = parseInt(document.getElementById("nombrePrecio").value);
-    const precio = parseFloat(document.getElementById("precio").value);
-
-    if (isNaN(nombreId) && isNaN(precio)) {
-        return null;
-    }
-
-    if (isNaN(nombreId)) {
-        throw new Error("Seleccione el tipo de precio.");
-    }
-
-    if (isNaN(precio) || precio < 0) {
-        throw new Error("Ingrese un precio válido.");
-    }
-
-    return { nombreId, precio };
+function leerProducto() {
+    return {
+        productoId: parseInt(document.getElementById('productoId').value),
+        nombre: document.getElementById('nombre').value.trim(),
+        descripcion: document.getElementById('descripcion').value.trim(),
+        categoriaId: parseInt(document.getElementById('categoria').value),
+        stock: parseInt(document.getElementById('stock').value),
+        unidadVentaMinima: parseInt(document.getElementById('unidadVentaMinima').value),
+        unidadMedidaId: parseInt(document.getElementById('unidadMedida').value),
+        medida: parseFloat(document.getElementById('medida').value || 0),
+        foto: currentPhoto
+    };
 }
 
-function renderPreciosActuales(precios) {
-    const container = document.getElementById("preciosActuales");
-
-    if (precios.length === 0) {
-        container.textContent = "Sin precios registrados.";
-        return;
+function validarProducto(producto) {
+    if (!producto.nombre) {
+        toastError('Ingrese el nombre del producto.');
+        return false;
     }
+    if (isNaN(producto.categoriaId)) {
+        toastError('Seleccione una categoría.');
+        return false;
+    }
+    if (isNaN(producto.unidadMedidaId)) {
+        toastError('Seleccione una unidad de medida.');
+        return false;
+    }
+    if (isNaN(producto.stock) || producto.stock < 0) {
+        toastError('Ingrese un stock válido.');
+        return false;
+    }
+    if (isNaN(producto.unidadVentaMinima) || producto.unidadVentaMinima < 1) {
+        toastError('La unidad mínima de venta debe ser mayor a cero.');
+        return false;
+    }
+    return true;
+}
 
-    container.innerHTML = precios.map(precio => `
-        <div class="flex items-center justify-between border-b border-stone-200 py-2 last:border-0">
-            <span class="font-semibold text-stone-700">${escapeHtml(precio.nombrePrecio || "Precio")}</span>
-            <span>S/ ${Number(precio.precio || 0).toFixed(2)}</span>
-        </div>
-    `).join("");
+function llenarSelect(id, items, valueKey, labelKey, placeholder) {
+    const select = document.getElementById(id);
+    select.innerHTML = `<option value="">${placeholder}...</option>`;
+    items.forEach((item) => {
+        select.innerHTML += `<option value="${item[valueKey]}">${escapeHtml(item[labelKey])}</option>`;
+    });
+}
+
+function imageUrl(foto) {
+    if (!foto || foto.startsWith('data:') || /^https?:\/\//i.test(foto)) {
+        return foto || '';
+    }
+    return `${API_BASE_URL}${foto}`;
 }
 
 function escapeHtml(value) {
-    return String(value ?? "")
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;")
-        .replaceAll("'", "&#039;");
+    return String(value ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;').replaceAll('"', '&quot;').replaceAll("'", '&#039;');
 }

@@ -1,6 +1,7 @@
 package service;
 
 import dao.catalogo.CatalogoDAO;
+import dto.common.PageDTO;
 import dto.catalogo.CargoDTO;
 import dto.catalogo.CategoriaDTO;
 import dto.catalogo.ComprobanteDTO;
@@ -30,6 +31,16 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
             return catalogoDAO.listarCategorias();
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar categorias.", ex);
+        }
+    }
+
+    @Override
+    public PageDTO listarCategoriasPaginado(String texto, String estado, int page, int size, String sort, String dir)
+            throws RemoteException {
+        try {
+            return catalogoDAO.listarCategoriasPaginado(texto, estado, page, size, sort, dir);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar categorias paginadas.", ex);
         }
     }
     
@@ -82,6 +93,43 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
             return catalogoDAO.listarUnidadesMedida();
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar unidades de medida.", ex);
+        }
+    }
+
+    @Override
+    public boolean activarCategoria(Integer categoriaId) throws RemoteException {
+        try {
+            return catalogoDAO.activarCategoria(categoriaId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al activar categoria.", ex);
+        }
+    }
+
+    @Override
+    public PageDTO listarUnidadesMedidaPaginado(String texto, String estado, int page, int size, String sort, String dir)
+            throws RemoteException {
+        try {
+            return catalogoDAO.listarUnidadesMedidaPaginado(texto, estado, page, size, sort, dir);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar unidades de medida paginadas.", ex);
+        }
+    }
+
+    @Override
+    public boolean eliminarUnidadMedida(Integer unidadMedidaId) throws RemoteException {
+        try {
+            return catalogoDAO.eliminarUnidadMedida(unidadMedidaId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al desactivar unidad de medida.", ex);
+        }
+    }
+
+    @Override
+    public boolean activarUnidadMedida(Integer unidadMedidaId) throws RemoteException {
+        try {
+            return catalogoDAO.activarUnidadMedida(unidadMedidaId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al activar unidad de medida.", ex);
         }
     }
 

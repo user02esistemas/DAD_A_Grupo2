@@ -39,8 +39,45 @@ public class CatalogoController {
                     return;
                 }
 
+                if (RequestUtil.queryParam(exchange, "page") != null) {
+                    ResponseUtil.ok(exchange,
+                            locator.catalogoService().listarCategoriasPaginado(
+                                    RequestUtil.queryParam(exchange, "texto"),
+                                    RequestUtil.queryParam(exchange, "estado"),
+                                    queryInteger(exchange, "page", 1),
+                                    queryInteger(exchange, "size", 10),
+                                    RequestUtil.queryParam(exchange, "sort"),
+                                    RequestUtil.queryParam(exchange, "dir")));
+                    return;
+                }
+
                 ResponseUtil.ok(exchange,
                         locator.catalogoService().listarCategorias());
+
+                return;
+            }
+
+            if ("PUT".equalsIgnoreCase(method)
+                    && path.startsWith("/api/catalogos/categorias/")
+                    && path.endsWith("/activar")) {
+
+                AuthContext auth = PermissionGuard.requirePermission(exchange,
+                        Permisos.CATEGORIAS_ACTIVAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                int categoriaId = extractCategoriaId(path, "/activar");
+
+                if (!locator.catalogoService().activarCategoria(categoriaId)) {
+                    ResponseUtil.error(exchange, 404,
+                            "Categoria no encontrada o ya esta activa.");
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        "Categoria activada correctamente.");
 
                 return;
             }
@@ -182,7 +219,7 @@ public class CatalogoController {
                 }
 
                 ResponseUtil.ok(exchange,
-                        "Categoria eliminada correctamente.");
+                        "Categoria desactivada correctamente.");
 
                 return;
             }
@@ -191,11 +228,72 @@ public class CatalogoController {
             /* =========================
                UNIDADES DE MEDIDA
             ========================== */
+            if ("PUT".equalsIgnoreCase(method)
+                    && path.startsWith("/api/catalogos/unidades-medida/")
+                    && path.endsWith("/activar")) {
+
+                AuthContext auth = PermissionGuard.requirePermission(exchange,
+                        Permisos.UNIDADES_ACTIVAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                int unidadMedidaId = extractUnidadMedidaId(path, "/activar");
+
+                if (!locator.catalogoService().activarUnidadMedida(unidadMedidaId)) {
+                    ResponseUtil.error(exchange, 404,
+                            "Unidad de medida no encontrada o ya esta activa.");
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        "Unidad de medida activada correctamente.");
+
+                return;
+            }
+
+            if ("DELETE".equalsIgnoreCase(method)
+                    && path.startsWith("/api/catalogos/unidades-medida/")) {
+
+                AuthContext auth = PermissionGuard.requirePermission(exchange,
+                        Permisos.UNIDADES_ELIMINAR);
+
+                if (auth == null) {
+                    return;
+                }
+
+                int unidadMedidaId = extractUnidadMedidaId(path, null);
+
+                if (!locator.catalogoService().eliminarUnidadMedida(unidadMedidaId)) {
+                    ResponseUtil.error(exchange, 404,
+                            "Unidad de medida no encontrada o ya esta inactiva.");
+                    return;
+                }
+
+                ResponseUtil.ok(exchange,
+                        "Unidad de medida desactivada correctamente.");
+
+                return;
+            }
+
             if ("GET".equalsIgnoreCase(method)
                     && "/api/catalogos/unidades-medida".equals(path)) {
 
                 if (PermissionGuard.requirePermission(exchange,
                         Permisos.UNIDADES_LISTAR) == null) {
+                    return;
+                }
+
+                if (RequestUtil.queryParam(exchange, "page") != null) {
+                    ResponseUtil.ok(exchange,
+                            locator.catalogoService().listarUnidadesMedidaPaginado(
+                                    RequestUtil.queryParam(exchange, "texto"),
+                                    RequestUtil.queryParam(exchange, "estado"),
+                                    queryInteger(exchange, "page", 1),
+                                    queryInteger(exchange, "size", 10),
+                                    RequestUtil.queryParam(exchange, "sort"),
+                                    RequestUtil.queryParam(exchange, "dir")));
                     return;
                 }
 
@@ -359,6 +457,33 @@ public class CatalogoController {
                         "/api/catalogos/categorias/".length());
 
         return Integer.parseInt(value);
+    }
+
+    private int extractCategoriaId(String path, String suffix) {
+        String value = path.substring("/api/catalogos/categorias/".length());
+        value = value.substring(0, value.length() - suffix.length());
+        return Integer.parseInt(value);
+    }
+
+    private int extractUnidadMedidaId(String path, String suffix) {
+        String value = path.substring("/api/catalogos/unidades-medida/".length());
+        if (suffix != null) {
+            value = value.substring(0, value.length() - suffix.length());
+        }
+        return Integer.parseInt(value);
+    }
+
+    private Integer queryInteger(HttpExchange exchange, String name) {
+        String value = RequestUtil.queryParam(exchange, name);
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return Integer.valueOf(value.trim());
+    }
+
+    private int queryInteger(HttpExchange exchange, String name, int defaultValue) {
+        Integer value = queryInteger(exchange, name);
+        return value == null ? defaultValue : value.intValue();
     }
 
 }

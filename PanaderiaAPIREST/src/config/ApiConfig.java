@@ -11,6 +11,7 @@ public final class ApiConfig {
     public static final int RMI_PORT = getIntEnv("RMI_PORT", 3240);
     public static final String JWT_SECRET = getEnv("JWT_SECRET", "Fn5QVtxoA1u4vElxZqiD");
     public static final long JWT_EXPIRATION_SECONDS = getLongEnv("JWT_EXPIRATION_SECONDS", 3600L);
+    public static final String UPLOAD_DIRECTORY = getEnv("UPLOAD_DIRECTORY", "uploads");
 
     private ApiConfig() {
     }

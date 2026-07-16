@@ -6,6 +6,7 @@ import dto.producto.ProductoDTO;
 import http.JsonUtil;
 import http.RequestUtil;
 import http.ResponseUtil;
+import http.UploadUtil;
 import java.io.IOException;
 import java.math.BigDecimal;
 import rmi.RMIServiceLocator;
@@ -31,6 +32,19 @@ public class ProductoController {
                     return;
                 }
                 String texto = RequestUtil.queryParam(exchange, "texto");
+                if (RequestUtil.queryParam(exchange, "page") != null) {
+                    ResponseUtil.ok(exchange, locator.productoService().listarProductosPaginado(
+                            texto,
+                            queryInteger(exchange, "categoriaId"),
+                            queryBoolean(exchange, "stockBajo"),
+                            RequestUtil.queryParam(exchange, "estado"),
+                            queryInteger(exchange, "page", 1),
+                            queryInteger(exchange, "size", 10),
+                            RequestUtil.queryParam(exchange, "sort"),
+                            RequestUtil.queryParam(exchange, "dir")
+                    ));
+                    return;
+                }
                 ResponseUtil.ok(exchange, locator.productoService().listarProductos(texto));
                 return;
             }
@@ -42,6 +56,16 @@ public class ProductoController {
                 }
                 ProductoDTO producto = parseProducto(RequestUtil.readBody(exchange));
                 ResponseUtil.created(exchange, locator.productoService().registrarProducto(producto));
+                return;
+            }
+
+            if (path.startsWith("/api/productos/") && path.endsWith("/imagen")) {
+                handleImagen(exchange, path, method);
+                return;
+            }
+
+            if (path.startsWith("/api/productos/") && path.endsWith("/activar")) {
+                handleActivarProducto(exchange, path, method);
                 return;
             }
 
@@ -117,7 +141,7 @@ public class ProductoController {
                 ResponseUtil.error(exchange, 404, "Producto no encontrado.");
                 return;
             }
-            ResponseUtil.ok(exchange, "Producto eliminado correctamente.");
+            ResponseUtil.ok(exchange, "Producto desactivado correctamente.");
             return;
         }
 
@@ -227,6 +251,20 @@ public class ProductoController {
             return;
         }
 
+        if ("DELETE".equalsIgnoreCase(method)) {
+            AuthContext auth = PermissionGuard.requirePermission(exchange, Permisos.PRECIOS_ELIMINAR);
+            if (auth == null) {
+                return;
+            }
+            boolean eliminado = locator.productoService().eliminarPrecio(productoId, precioId);
+            if (!eliminado) {
+                ResponseUtil.error(exchange, 404, "Precio no encontrado.");
+                return;
+            }
+            ResponseUtil.ok(exchange, "Precio desactivado correctamente.");
+            return;
+        }
+
         ResponseUtil.error(exchange, 405, "Metodo no permitido para precio de producto.");
     }
 
@@ -296,5 +334,87 @@ public class ProductoController {
             throw new NumberFormatException("Ruta de producto invalida.");
         }
         return Integer.parseInt(value);
+    }
+
+    private void handleImagen(HttpExchange exchange, String path, String method) throws Exception {
+        int productoId = extractId(path, "/api/productos/", "/imagen");
+        AuthContext auth = PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_EDITAR);
+        if (auth == null) {
+            return;
+        }
+
+        ProductoDTO producto = locator.productoService().buscarProductoPorId(productoId);
+        if (producto == null) {
+            ResponseUtil.error(exchange, 404, "Producto no encontrado.");
+            return;
+        }
+
+        if ("POST".equalsIgnoreCase(method)) {
+            String dataUrl = JsonUtil.getStringField(RequestUtil.readBody(exchange), "imagen");
+            String ruta = UploadUtil.guardarImagenProducto(productoId, dataUrl);
+            if (!locator.productoService().actualizarFoto(productoId, ruta)) {
+                UploadUtil.eliminarImagenLocal(ruta);
+                ResponseUtil.error(exchange, 404, "Producto no encontrado.");
+                return;
+            }
+            UploadUtil.eliminarImagenLocal(producto.getFoto());
+            producto.setFoto(ruta);
+            ResponseUtil.ok(exchange, producto);
+            return;
+        }
+
+        if ("DELETE".equalsIgnoreCase(method)) {
+            if (!locator.productoService().actualizarFoto(productoId, null)) {
+                ResponseUtil.error(exchange, 404, "Producto no encontrado.");
+                return;
+            }
+            UploadUtil.eliminarImagenLocal(producto.getFoto());
+            producto.setFoto(null);
+            ResponseUtil.ok(exchange, producto);
+            return;
+        }
+
+        ResponseUtil.error(exchange, 405, "Metodo no permitido para imagen de producto.");
+    }
+
+    private void handleActivarProducto(HttpExchange exchange, String path, String method) throws Exception {
+        if (!"PUT".equalsIgnoreCase(method)) {
+            ResponseUtil.error(exchange, 405, "Metodo no permitido para activar producto.");
+            return;
+        }
+
+        AuthContext auth = PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_ACTIVAR);
+        if (auth == null) {
+            return;
+        }
+
+        int productoId = extractId(path, "/api/productos/", "/activar");
+        if (!locator.productoService().activarProducto(productoId)) {
+            ResponseUtil.error(exchange, 404, "Producto no encontrado o ya esta activo.");
+            return;
+        }
+
+        ResponseUtil.ok(exchange, "Producto activado correctamente.");
+    }
+
+    private Integer queryInteger(HttpExchange exchange, String name) {
+        String value = RequestUtil.queryParam(exchange, name);
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return Integer.valueOf(value.trim());
+    }
+
+    private int queryInteger(HttpExchange exchange, String name, int defaultValue) {
+        Integer value = queryInteger(exchange, name);
+        return value == null ? defaultValue : value.intValue();
+    }
+
+    private Boolean queryBoolean(HttpExchange exchange, String name) {
+        String value = RequestUtil.queryParam(exchange, name);
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return Boolean.valueOf(value.trim());
     }
 }

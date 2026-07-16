@@ -16,6 +16,30 @@ Todas las respuestas siguen este formato:
 }
 ```
 
+Los listados administrativos paginados devuelven `data` con esta forma:
+
+```json
+{
+  "items": [],
+  "page": 1,
+  "size": 10,
+  "total": 100,
+  "totalPages": 10
+}
+```
+
+Parametros comunes para listados paginados:
+
+```text
+page=1
+size=10
+texto=busqueda
+sort=nombre
+dir=desc
+```
+
+`dir` acepta `asc` o `desc`. Si no se envia `page`, algunos endpoints de catalogo siguen devolviendo lista simple para alimentar combos.
+
 ## Publicos
 
 ### `GET /api/health`
@@ -67,7 +91,10 @@ Authorization: Bearer TOKEN
 | POST | `/api/catalogos/categorias` | `categorias.crear` |
 | PUT | `/api/catalogos/categorias` | `categorias.editar` |
 | DELETE | `/api/catalogos/categorias/{id}` | `categorias.eliminar` |
+| PUT | `/api/catalogos/categorias/{id}/activar` | `categorias.activar` |
 | GET | `/api/catalogos/unidades-medida` | `unidades.listar` |
+| DELETE | `/api/catalogos/unidades-medida/{id}` | `unidades.eliminar` |
+| PUT | `/api/catalogos/unidades-medida/{id}/activar` | `unidades.activar` |
 | GET | `/api/catalogos/metodos-pago` | Token valido |
 | GET | `/api/catalogos/comprobantes` | Token valido |
 | GET | `/api/catalogos/tipos-documento` | Token valido |
@@ -80,6 +107,43 @@ Catalogos usados directamente por productos:
 GET /api/catalogos/categorias
 GET /api/catalogos/unidades-medida
 GET /api/catalogos/nombres-precio
+```
+
+Listados administrativos paginados:
+
+```text
+GET /api/catalogos/categorias?page=1&size=10&texto=pan&sort=nombre&dir=asc
+GET /api/catalogos/unidades-medida?page=1&size=10&texto=kg&sort=abreviatura&dir=asc
+```
+
+Filtro de estado para unidades de medida:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Filtro de estado para categorias:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Busqueda por campos:
+
+```text
+categorias: nombre, descripcion
+unidades-medida: nombre, abreviatura
+```
+
+Ordenamiento permitido:
+
+```text
+categorias: categoriaId, nombre, updatedAt
+unidades-medida: unidadMedidaId, nombre, abreviatura
 ```
 
 Request para crear o actualizar categoria:
@@ -112,7 +176,11 @@ Notas de alcance para productos:
 | PUT | `/api/productos/{id}/stock` | `productos.editar` |
 | POST | `/api/productos/{id}/precios` | `precios.crear` |
 | PUT | `/api/productos/{id}/precios/{precioId}` | `precios.editar` |
+| DELETE | `/api/productos/{id}/precios/{precioId}` | `precios.eliminar` |
+| POST | `/api/productos/{id}/imagen` | `productos.editar` |
+| DELETE | `/api/productos/{id}/imagen` | `productos.editar` |
 | DELETE | `/api/productos/{id}` | `productos.eliminar` |
+| PUT | `/api/productos/{id}/activar` | `productos.activar` |
 
 Endpoints minimos para movil del Integrante 5:
 
@@ -122,6 +190,43 @@ GET /api/productos?texto=pan
 GET /api/productos/{id}
 GET /api/productos/{id}/stock
 GET /api/productos/{id}/precios
+```
+
+Listado administrativo paginado de productos:
+
+```text
+GET /api/productos?page=1&size=10&texto=pan&categoriaId=1&stockBajo=true&sort=nombre&dir=asc
+```
+
+Filtro de estado para productos:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Busqueda por campos:
+
+```text
+productos: nombre, descripcion, categoria
+```
+
+Filtros permitidos:
+
+```text
+categoriaId
+stockBajo
+```
+
+Ordenamiento permitido:
+
+```text
+nombre
+stock
+categoriaNombre
+updatedAt
+productoId
 ```
 
 Campos principales devueltos por productos:
@@ -172,6 +277,16 @@ Request para actualizar stock:
   "stock": 25
 }
 ```
+
+Request para cargar imagen de producto:
+
+```json
+{
+  "imagen": "data:image/png;base64,..."
+}
+```
+
+La web selecciona el archivo desde un `input type="file"`, muestra una previsualizacion local y envia el contenido al endpoint. La API guarda el archivo en `uploads/productos/`, persiste una ruta corta en `Productos.Foto` y lo publica desde `/uploads/productos/{archivo}`. Se admiten JPG, PNG, WEBP y GIF con un maximo de 2 MB.
 
 Notas para consumo movil:
 

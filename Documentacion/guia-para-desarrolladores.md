@@ -186,6 +186,7 @@ Reglas:
 - Cerrar recursos con try-with-resources.
 - No retornar `ResultSet` fuera del DAO.
 - Mapear filas SQL a DTOs.
+- Aplicar eliminacion logica segun `Documentacion/eliminacion-logica.md`.
 
 ### 3. Implementar Service RMI
 

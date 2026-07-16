@@ -4,6 +4,7 @@ import dao.producto.PrecioDAO;
 import dao.producto.ProductoDAO;
 import dao.producto.StockDAO;
 import dao.producto.SurtidoDAO;
+import dto.common.PageDTO;
 import dto.producto.PrecioDTO;
 import dto.producto.ProductoDTO;
 import dto.producto.SurtidoDTO;
@@ -31,6 +32,15 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
             return productoDAO.listar(texto);
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar productos.", ex);
+        }
+    }
+
+    public PageDTO listarProductosPaginado(String texto, Integer categoriaId, Boolean stockBajo, String estado,
+            int page, int size, String sort, String dir) throws RemoteException {
+        try {
+            return productoDAO.listarPaginado(texto, categoriaId, stockBajo, estado, page, size, sort, dir);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar productos paginados.", ex);
         }
     }
 
@@ -111,6 +121,22 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         }
     }
 
+    public boolean activarProducto(int productoId) throws RemoteException {
+        try {
+            return productoDAO.activar(productoId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al activar producto.", ex);
+        }
+    }
+
+    public boolean actualizarFoto(int productoId, String foto) throws RemoteException {
+        try {
+            return productoDAO.actualizarFoto(productoId, foto);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al actualizar imagen del producto.", ex);
+        }
+    }
+
     public List<PrecioDTO> listarPreciosPorProducto(int productoId) throws RemoteException {
         try {
             return precioDAO.listarPorProducto(productoId);
@@ -124,6 +150,14 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
             return precioDAO.guardar(precio);
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al guardar precio del producto.", ex);
+        }
+    }
+
+    public boolean eliminarPrecio(int productoId, int precioId) throws RemoteException {
+        try {
+            return precioDAO.eliminar(productoId, precioId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al eliminar precio del producto.", ex);
         }
     }
 

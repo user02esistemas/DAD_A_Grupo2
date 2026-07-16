@@ -31,13 +31,22 @@ PanaderiaWebCliente/web/
 │       │   ├── auth.js
 │       │   ├── config.js
 │       │   ├── layout.js
+│       │   ├── image-input.js
+│       │   ├── pagination.js
 │       │   ├── permissions.js
+│       │   ├── product-prices.js
+│       │   ├── sortable-table.js
 │       │   ├── storage.js
 │       │   └── toast.js
 │       └── modules/
 │           ├── dashboard.js
 │           ├── login.js
-│           └── productos.js
+│           ├── productos.js
+│           ├── productos/
+│           │   ├── nuevo.js
+│           │   └── editar.js
+│           ├── categorias.js
+│           └── unidades.js
 └── WEB-INF/
     └── fragments/
         ├── head.jspf
@@ -56,6 +65,16 @@ Bootstrap Icons
 ```
 
 No se agrego framework JavaScript. Cada modulo usa JavaScript nativo con `type="module"`.
+
+## Diseno Reutilizable
+
+Todo integrante debe seguir:
+
+```text
+Documentacion/diseno-web-reutilizable.md
+```
+
+La guia define los estilos de tablas y formularios, filtros, ordenamiento por cabecera, paginacion, carga de imagenes y precios dinamicos. Antes de crear un componente nuevo, revisar `assets/js/core/` y reutilizar el modulo existente.
 
 ## Configuracion API
 
@@ -142,6 +161,10 @@ if (hasPermission('productos.editar')) {
 ```
 
 La seguridad real esta en la API. Ocultar botones en frontend no reemplaza validacion backend.
+
+## Eliminacion Logica
+
+La accion `DELETE` en la interfaz desactiva el registro en backend; no borra la fila de SQL Server. Consultar `Documentacion/eliminacion-logica.md` antes de implementar acciones de eliminar, desactivar o reactivar.
 
 ## Mensajes De Feedback
 

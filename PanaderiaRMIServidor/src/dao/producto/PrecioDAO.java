@@ -46,6 +46,17 @@ public class PrecioDAO {
         return insertar(precio);
     }
 
+    public boolean eliminar(int productoId, int precioId) throws SQLException {
+        String sql = "UPDATE Precios SET DeletedAt = GETDATE() "
+                + "WHERE PrecioId = ? AND ProductoId = ? AND DeletedAt IS NULL";
+
+        try (Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, precioId);
+            ps.setInt(2, productoId);
+            return ps.executeUpdate() > 0;
+        }
+    }
+
     private PrecioDTO insertar(PrecioDTO precio) throws SQLException {
         String sql = "INSERT INTO Precios (ProductoId, NombreId, Precio, CreatedAt) "
                 + "VALUES (?, ?, ?, GETDATE())";
