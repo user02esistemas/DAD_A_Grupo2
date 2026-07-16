@@ -15,13 +15,13 @@
     </div>
 
     <nav class="sidebar-nav h-[calc(100vh-5rem)] overflow-y-auto px-3 py-4 text-sm">
-        <a class="nav-link" href="<%= request.getContextPath() %>/dashboard.jsp" title="Dashboard">
+        <a class="nav-link" href="<%= request.getContextPath()%>/dashboard.jsp" title="Dashboard">
             <i class="bi bi-speedometer2"></i>
             <span class="sidebar-label">Dashboard</span>
         </a>
 
         <p class="nav-section sidebar-label">Operaci&oacute;n</p>
-        <a class="nav-link" data-permission="productos.listar" href="<%= request.getContextPath() %>/productos/index.jsp" title="Productos">
+        <a class="nav-link" data-permission="productos.listar" href="<%= request.getContextPath()%>/productos/index.jsp" title="Productos">
             <i class="bi bi-box-seam"></i>
             <span class="sidebar-label">Productos</span>
         </a>
@@ -53,25 +53,25 @@
         </a>
 
         <p class="nav-section sidebar-label">Comercial</p>
-        <a class="nav-link" data-permission="clientes.listar" href="#" title="Clientes">
+        <a class="nav-link" data-permission="clientes.listar" href="<%= request.getContextPath()%>/clientes/index.jsp" title="Clientes">
             <i class="bi bi-people"></i>
             <span class="sidebar-label">Clientes</span>
         </a>
-        <a class="nav-link" data-permission="ventas.crear" href="#" title="Venta POS">
+        <a class="nav-link" data-permission="ventas.crear" href="<%= request.getContextPath()%>/ventas/pos.jsp" title="Venta POS">
             <i class="bi bi-cart-check"></i>
             <span class="sidebar-label">Venta POS</span>
         </a>
-        <a class="nav-link" data-permission="ventas.listar" href="#" title="Historial de ventas">
+        <a class="nav-link" data-permission="ventas.listar" href="<%= request.getContextPath()%>/ventas/historial.jsp" title="Historial de ventas">
             <i class="bi bi-receipt"></i>
             <span class="sidebar-label">Historial de ventas</span>
         </a>
 
         <p class="nav-section sidebar-label">Caja</p>
-        <a class="nav-link" data-permissions="caja.abrir,caja.cerrar,caja.reportes.listar" href="<%= request.getContextPath() %>/caja/index.jsp" title="Caja">
+        <a class="nav-link" data-permissions="caja.abrir,caja.cerrar,caja.reportes.listar" href="<%= request.getContextPath()%>/caja/index.jsp" title="Caja">
             <i class="bi bi-clipboard-data"></i>
             <span class="sidebar-label">Caja</span>
         </a>
-        <a class="nav-link" data-permission="caja.reportes.listar" href="<%= request.getContextPath() %>/caja/historial.jsp" title="Historial de caja">
+        <a class="nav-link" data-permission="caja.reportes.listar" href="<%= request.getContextPath()%>/caja/historial.jsp" title="Historial de caja">
             <i class="bi bi-clock-history"></i>
             <span class="sidebar-label">Historial de caja</span>
         </a>

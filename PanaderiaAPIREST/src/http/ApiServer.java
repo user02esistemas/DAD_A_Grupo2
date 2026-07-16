@@ -13,6 +13,7 @@ import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.Executors;
 import rmi.RMIServiceLocator;
+import controller.persona.ClienteController;
 
 public class ApiServer {
 
@@ -23,7 +24,8 @@ public class ApiServer {
     private final CajaController cajaController = new CajaController(locator);
     private final ProductoController productoController = new ProductoController(locator);
     private final VentaController ventaController = new VentaController(locator);
-
+    private final ClienteController clienteController = new ClienteController(locator);
+    
     public void start() throws IOException {
         validarConfiguracion();
         HttpServer server = HttpServer.create(new InetSocketAddress(ApiConfig.API_PORT), 0);
@@ -64,7 +66,9 @@ public class ApiServer {
                 productoController.handle(exchange, path);
             } else if (path.startsWith("/api/ventas")) {
                 ventaController.handle(exchange, path);
-            } else {
+            }else if (path.startsWith("/api/clientes")) {
+                clienteController.handle(exchange, path);
+            }else {
                 ResponseUtil.error(exchange, 404, "Endpoint no encontrado.");
             }
         } catch (Exception ex) {
