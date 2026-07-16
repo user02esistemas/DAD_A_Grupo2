@@ -2,15 +2,21 @@ package dao.producto;
 
 import config.ConexionBD;
 import dto.common.PageDTO;
+import dto.producto.PrecioDTO;
 import dto.producto.ProductoDTO;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
-/** DAO base de productos. Los CRUD completos quedan para el responsable del modulo. */
+/**
+ * DAO base de productos. Los CRUD completos quedan para el responsable del
+ * modulo.
+ */
 public class ProductoDAO {
 
     public List<ProductoDTO> listar(String texto) throws SQLException {
@@ -103,113 +109,103 @@ public class ProductoDAO {
         }
         return null;
     }
-    
-    
+
     public ProductoDTO insertar(ProductoDTO producto) throws SQLException {
 
-    String sql = "INSERT INTO Productos "
-            + "(Nombre, Descripcion, CategoriaId, Stock, UnidadVentaMinima, "
-            + "UnidadMedidaId, Medida, Foto, CreatedAt) "
-            + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
+        String sql = "INSERT INTO Productos "
+                + "(Nombre, Descripcion, CategoriaId, Stock, UnidadVentaMinima, "
+                + "UnidadMedidaId, Medida, Foto, CreatedAt) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, GETDATE())";
 
-    try (
-        Connection cn = ConexionBD.obtenerConexion();
-        PreparedStatement ps = cn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)
-    ) {
+        try (
+                Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql, PreparedStatement.RETURN_GENERATED_KEYS)) {
 
-        ps.setString(1, producto.getNombre());
-        ps.setString(2, producto.getDescripcion());
-        ps.setInt(3, producto.getCategoriaId());
-        ps.setInt(4, producto.getStock());
-        ps.setInt(5, producto.getUnidadVentaMinima());
-        ps.setInt(6, producto.getUnidadMedidaId());
-        ps.setBigDecimal(7, producto.getMedida());
-        ps.setString(8, producto.getFoto());
+            ps.setString(1, producto.getNombre());
+            ps.setString(2, producto.getDescripcion());
+            ps.setInt(3, producto.getCategoriaId());
+            ps.setInt(4, producto.getStock());
+            ps.setInt(5, producto.getUnidadVentaMinima());
+            ps.setInt(6, producto.getUnidadMedidaId());
+            ps.setBigDecimal(7, producto.getMedida());
+            ps.setString(8, producto.getFoto());
 
-        ps.executeUpdate();
+            ps.executeUpdate();
 
-        try (ResultSet rs = ps.getGeneratedKeys()) {
+            try (ResultSet rs = ps.getGeneratedKeys()) {
 
-            if (rs.next()) {
+                if (rs.next()) {
 
-                producto.setProductoId(rs.getInt(1));
+                    producto.setProductoId(rs.getInt(1));
+
+                }
 
             }
 
         }
 
-    }
-
-    return producto;
+        return producto;
 
     }
-    
-    
+
     public boolean actualizar(ProductoDTO producto) throws SQLException {
 
-    String sql = "UPDATE Productos SET "
-            + "Nombre=?, "
-            + "Descripcion=?, "
-            + "CategoriaId=?, "
-            + "Stock=?, "
-            + "UnidadVentaMinima=?, "
-            + "UnidadMedidaId=?, "
-            + "Medida=?, "
-            + "Foto=?, "
-            + "UpdatedAt=GETDATE() "
-            + "WHERE ProductoId=? AND DeletedAt IS NULL";
+        String sql = "UPDATE Productos SET "
+                + "Nombre=?, "
+                + "Descripcion=?, "
+                + "CategoriaId=?, "
+                + "Stock=?, "
+                + "UnidadVentaMinima=?, "
+                + "UnidadMedidaId=?, "
+                + "Medida=?, "
+                + "Foto=?, "
+                + "UpdatedAt=GETDATE() "
+                + "WHERE ProductoId=? AND DeletedAt IS NULL";
 
-    try (
-        Connection cn = ConexionBD.obtenerConexion();
-        PreparedStatement ps = cn.prepareStatement(sql)
-    ) {
+        try (
+                Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        ps.setString(1, producto.getNombre());
-        ps.setString(2, producto.getDescripcion());
-        ps.setInt(3, producto.getCategoriaId());
-        ps.setInt(4, producto.getStock());
-        ps.setInt(5, producto.getUnidadVentaMinima());
-        ps.setInt(6, producto.getUnidadMedidaId());
-        ps.setBigDecimal(7, producto.getMedida());
-        ps.setString(8, producto.getFoto());
-        ps.setInt(9, producto.getProductoId());
+            ps.setString(1, producto.getNombre());
+            ps.setString(2, producto.getDescripcion());
+            ps.setInt(3, producto.getCategoriaId());
+            ps.setInt(4, producto.getStock());
+            ps.setInt(5, producto.getUnidadVentaMinima());
+            ps.setInt(6, producto.getUnidadMedidaId());
+            ps.setBigDecimal(7, producto.getMedida());
+            ps.setString(8, producto.getFoto());
+            ps.setInt(9, producto.getProductoId());
 
-        return ps.executeUpdate() > 0;
-    }
+            return ps.executeUpdate() > 0;
+        }
     }
 
     public boolean actualizarFoto(int productoId, String foto) throws SQLException {
 
-    String sql = "UPDATE Productos SET Foto = ?, UpdatedAt = GETDATE() "
-            + "WHERE ProductoId = ? AND DeletedAt IS NULL";
+        String sql = "UPDATE Productos SET Foto = ?, UpdatedAt = GETDATE() "
+                + "WHERE ProductoId = ? AND DeletedAt IS NULL";
 
-    try (
-        Connection cn = ConexionBD.obtenerConexion();
-        PreparedStatement ps = cn.prepareStatement(sql)
-    ) {
+        try (
+                Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        ps.setString(1, foto);
-        ps.setInt(2, productoId);
+            ps.setString(1, foto);
+            ps.setInt(2, productoId);
 
-        return ps.executeUpdate() > 0;
+            return ps.executeUpdate() > 0;
+        }
     }
-    }
-    
+
     public boolean eliminar(int productoId) throws SQLException {
 
-    String sql = "UPDATE Productos "
-            + "SET DeletedAt = GETDATE() "
-            + "WHERE ProductoId=? AND DeletedAt IS NULL";
+        String sql = "UPDATE Productos "
+                + "SET DeletedAt = GETDATE() "
+                + "WHERE ProductoId=? AND DeletedAt IS NULL";
 
-    try (
-        Connection cn = ConexionBD.obtenerConexion();
-        PreparedStatement ps = cn.prepareStatement(sql)
-    ) {
+        try (
+                Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        ps.setInt(1, productoId);
+            ps.setInt(1, productoId);
 
-        return ps.executeUpdate() > 0;
-    }
+            return ps.executeUpdate() > 0;
+        }
     }
 
     private ProductoDTO mapearProducto(ResultSet rs) throws SQLException {
@@ -234,18 +230,16 @@ public class ProductoDAO {
 
     public boolean activar(int productoId) throws SQLException {
 
-    String sql = "UPDATE Productos SET DeletedAt = NULL, UpdatedAt = GETDATE() "
-            + "WHERE ProductoId = ? AND DeletedAt IS NOT NULL";
+        String sql = "UPDATE Productos SET DeletedAt = NULL, UpdatedAt = GETDATE() "
+                + "WHERE ProductoId = ? AND DeletedAt IS NOT NULL";
 
-    try (
-        Connection cn = ConexionBD.obtenerConexion();
-        PreparedStatement ps = cn.prepareStatement(sql)
-    ) {
+        try (
+                Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
 
-        ps.setInt(1, productoId);
+            ps.setInt(1, productoId);
 
-        return ps.executeUpdate() > 0;
-    }
+            return ps.executeUpdate() > 0;
+        }
     }
 
     private void setProductoPagedParams(PreparedStatement ps, String filtro, Integer categoriaId, Boolean stockBajo)
@@ -294,5 +288,57 @@ public class ProductoDAO {
             return "1 = 1";
         }
         return "p.DeletedAt IS NULL";
+    }
+
+    /**
+     * Lista productos con sus precios asociados. Hace un LEFT JOIN con Precios
+     * y NombrePrecios para obtener todos los precios de cada producto.
+     */
+    public List<ProductoDTO> listarConPrecios(String texto) throws SQLException {
+        String filtro = texto == null ? "" : texto.trim();
+        String sql = "SELECT p.ProductoId, p.Nombre, p.Descripcion, p.CategoriaId, c.Nombre AS CategoriaNombre, "
+                + "p.Stock, p.UnidadVentaMinima, p.UnidadMedidaId, u.Nombre AS UnidadMedidaNombre, "
+                + "u.Abreviatura AS UnidadMedidaAbreviatura, p.Medida, p.Foto, p.CreatedAt, p.UpdatedAt, p.DeletedAt, "
+                + "pr.PrecioId, pr.NombreId, np.Nombre AS NombrePrecio, pr.Precio, pr.CreatedAt AS PrecioCreatedAt, pr.UpdatedAt AS PrecioUpdatedAt, pr.DeletedAt AS PrecioDeletedAt "
+                + "FROM Productos p "
+                + "INNER JOIN Categorias c ON p.CategoriaId = c.CategoriaId "
+                + "INNER JOIN UnidadesMedida u ON p.UnidadMedidaId = u.UnidadMedidaId "
+                + "LEFT JOIN Precios pr ON p.ProductoId = pr.ProductoId AND pr.DeletedAt IS NULL "
+                + "LEFT JOIN NombrePrecios np ON pr.NombreId = np.NombreId "
+                + "WHERE p.DeletedAt IS NULL AND (? = '' OR p.Nombre LIKE ? OR p.Descripcion LIKE ?) "
+                + "ORDER BY p.Nombre, np.Nombre";
+
+        Map<Integer, ProductoDTO> productoMap = new LinkedHashMap<>();
+        try (Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setString(1, filtro);
+            ps.setString(2, "%" + filtro + "%");
+            ps.setString(3, "%" + filtro + "%");
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    int productoId = rs.getInt("ProductoId");
+                    ProductoDTO producto = productoMap.get(productoId);
+                    if (producto == null) {
+                        producto = mapearProducto(rs);
+                        producto.setPrecios(new ArrayList<>());
+                        productoMap.put(productoId, producto);
+                    }
+                    // Agregar precio si existe
+                    int precioId = rs.getInt("PrecioId");
+                    if (!rs.wasNull()) {
+                        PrecioDTO precio = new PrecioDTO();
+                        precio.setPrecioId(precioId);
+                        precio.setProductoId(productoId);
+                        precio.setNombreId(rs.getInt("NombreId"));
+                        precio.setNombrePrecio(rs.getString("NombrePrecio"));
+                        precio.setPrecio(rs.getBigDecimal("Precio"));
+                        precio.setCreatedAt(rs.getTimestamp("PrecioCreatedAt"));
+                        precio.setUpdatedAt(rs.getTimestamp("PrecioUpdatedAt"));
+                        precio.setDeletedAt(rs.getTimestamp("PrecioDeletedAt"));
+                        producto.getPrecios().add(precio);
+                    }
+                }
+            }
+        }
+        return new ArrayList<>(productoMap.values());
     }
 }

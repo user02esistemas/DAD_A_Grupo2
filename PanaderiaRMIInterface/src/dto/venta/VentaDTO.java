@@ -7,8 +7,8 @@ import java.util.Date;
 import java.util.List;
 
 /**
- * DTO de cabecera de venta. Tambien puede transportar el detalle completo
- * para registrar una venta transaccional en el servidor RMI.
+ * DTO de cabecera de venta. Tambien puede transportar el detalle completo para
+ * registrar una venta transaccional en el servidor RMI.
  */
 public class VentaDTO implements Serializable {
 
@@ -33,6 +33,7 @@ public class VentaDTO implements Serializable {
     private Date createdAt;
     private Date updatedAt;
     private Date deletedAt;
+    private int usuarioId;
 
     public VentaDTO() {
     }
@@ -193,5 +194,13 @@ public class VentaDTO implements Serializable {
 
     public void setDeletedAt(Date deletedAt) {
         this.deletedAt = deletedAt;
+    }
+
+    public int getUsuarioId() {
+        return usuarioId;
+    }
+
+    public void setUsuarioId(int usuarioId) {
+        this.usuarioId = usuarioId;
     }
 }

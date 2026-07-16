@@ -39,17 +39,12 @@ public class VentaController {
                 if (auth == null) {
                     return;
                 }
-                // 1. Obtener el trabajadorId desde el token
                 int usuarioId = auth.getUsuarioId();
                 int trabajadorId = locator.personaService().obtenerTrabajadorIdPorUsuarioId(usuarioId);
 
-                // 2. Parsear el JSON recibido
                 VentaDTO venta = parseVenta(RequestUtil.readBody(exchange));
-
-                // 3. SOBRESCRIBIR el trabajadorId (incluso si el cliente envió otro, lo ignoramos)
-                venta.setTrabajadorId(trabajadorId);
-
-                // 4. Registrar la venta
+                venta.setTrabajadorId(trabajadorId); // Inyectar
+                venta.setUsuarioId(usuarioId);
                 ResponseUtil.created(exchange, locator.ventaService().registrarVenta(venta));
                 return;
             }
@@ -98,11 +93,11 @@ public class VentaController {
     }
 
     private VentaDTO parseVenta(String json) {
-        Integer trabajadorId = JsonUtil.getIntegerField(json, "trabajadorId");
+        // No validamos trabajadorId aquí, será inyectado después
         Integer metodoPagoId = JsonUtil.getIntegerField(json, "metodoPagoId");
         Integer comprobanteId = JsonUtil.getIntegerField(json, "comprobanteId");
-        if (trabajadorId == null || metodoPagoId == null || comprobanteId == null) {
-            throw new IllegalArgumentException("trabajadorId, metodoPagoId y comprobanteId son obligatorios.");
+        if (metodoPagoId == null || comprobanteId == null) {
+            throw new IllegalArgumentException("metodoPagoId y comprobanteId son obligatorios.");
         }
 
         List<DetalleVentaDTO> detalles = parseDetalles(json);
@@ -110,7 +105,9 @@ public class VentaController {
             throw new IllegalArgumentException("La venta debe tener al menos un detalle.");
         }
 
-        VentaDTO venta = new VentaDTO(trabajadorId, metodoPagoId, comprobanteId);
+        VentaDTO venta = new VentaDTO(); // Usar constructor vacío
+        venta.setMetodoPagoId(metodoPagoId);
+        venta.setComprobanteId(comprobanteId);
         venta.setClienteId(JsonUtil.getIntegerField(json, "clienteId"));
         venta.setSesionCajaId(JsonUtil.getIntegerField(json, "sesionCajaId"));
         venta.setDetalles(detalles);
