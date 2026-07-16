@@ -41,7 +41,9 @@ class _QuickSalePageState extends State<QuickSalePage> {
     // Cargar precios del producto desde la API
     List<ProductPrice> prices = [];
     try {
-      prices = await context.read<SaleRepository>().getProductPrices(product.productoId);
+      prices = await context.read<SaleRepository>().getProductPrices(
+        product.productoId,
+      );
     } catch (_) {
       // Si falla, el usuario puede escribir el precio manualmente
     }
@@ -65,12 +67,20 @@ class _QuickSalePageState extends State<QuickSalePage> {
               // Chips con los precios disponibles
               Wrap(
                 spacing: 8,
-                children: prices.map((price) => ActionChip(
-                  label: Text('${price.nombrePrecio}: S/ ${price.precio.toStringAsFixed(2)}'),
-                  onPressed: () {
-                    precioController.text = price.precio.toStringAsFixed(2);
-                  },
-                )).toList(),
+                children: prices
+                    .map(
+                      (price) => ActionChip(
+                        label: Text(
+                          '${price.nombrePrecio}: S/ ${price.precio.toStringAsFixed(2)}',
+                        ),
+                        onPressed: () {
+                          precioController.text = price.precio.toStringAsFixed(
+                            2,
+                          );
+                        },
+                      ),
+                    )
+                    .toList(),
               ),
               const SizedBox(height: 12),
             ],
@@ -82,17 +92,27 @@ class _QuickSalePageState extends State<QuickSalePage> {
             const SizedBox(height: 8),
             TextField(
               controller: precioController,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               decoration: InputDecoration(
                 labelText: 'Precio unitario (S/)',
-                helperText: prices.isNotEmpty ? 'Precio precargado del sistema' : null,
+                helperText: prices.isNotEmpty
+                    ? 'Precio precargado del sistema'
+                    : null,
               ),
             ),
           ],
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(dialogContext, false), child: const Text('Cancelar')),
-          FilledButton(onPressed: () => Navigator.pop(dialogContext, true), child: const Text('Agregar')),
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Agregar'),
+          ),
         ],
       ),
     );
@@ -125,11 +145,15 @@ class _QuickSalePageState extends State<QuickSalePage> {
 
     if (sale != null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Venta #${sale.ventaId} registrada correctamente.')),
+        SnackBar(
+          content: Text('Venta #${sale.ventaId} registrada correctamente.'),
+        ),
       );
       context.pop();
     } else if (viewModel.error != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(viewModel.error!)));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(viewModel.error!)));
     }
   }
 
@@ -146,9 +170,15 @@ class _QuickSalePageState extends State<QuickSalePage> {
           Text('Productos', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           if (products.loading)
-            const SizedBox(height: 160, child: LoadingView(message: 'Cargando productos...'))
+            const SizedBox(
+              height: 160,
+              child: LoadingView(message: 'Cargando productos...'),
+            )
           else if (products.products.isEmpty)
-            const EmptyState(title: 'Sin productos', message: 'No hay productos disponibles.')
+            const EmptyState(
+              title: 'Sin productos',
+              message: 'No hay productos disponibles.',
+            )
           else
             SizedBox(
               height: 180,
@@ -168,9 +198,17 @@ class _QuickSalePageState extends State<QuickSalePage> {
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              const Icon(Icons.bakery_dining_outlined, size: 32),
+                              const Icon(
+                                Icons.bakery_dining_outlined,
+                                size: 32,
+                              ),
                               const SizedBox(height: 8),
-                              Text(product.nombre, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              Text(
+                                product.nombre,
+                                textAlign: TextAlign.center,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
                             ],
                           ),
                         ),
@@ -184,39 +222,58 @@ class _QuickSalePageState extends State<QuickSalePage> {
           Text('Carrito', style: Theme.of(context).textTheme.titleMedium),
           const SizedBox(height: 8),
           if (quickSale.cart.isEmpty)
-            const EmptyState(title: 'Carrito vacío', message: 'Toca un producto para agregarlo.')
+            const EmptyState(
+              title: 'Carrito vacío',
+              message: 'Toca un producto para agregarlo.',
+            )
           else
-            ...quickSale.cart.map((item) => Card(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  child: ListTile(
-                    title: Text(item.productoNombre),
-                    subtitle: Text('${item.cantidad} x S/ ${item.precioUnitario.toStringAsFixed(2)}'),
-                    trailing: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      onPressed: () => context.read<QuickSaleViewModel>().removeProduct(item.productoId),
-                    ),
+            ...quickSale.cart.map(
+              (item) => Card(
+                margin: const EdgeInsets.only(bottom: 8),
+                child: ListTile(
+                  title: Text(item.productoNombre),
+                  subtitle: Text(
+                    '${item.cantidad} x S/ ${item.precioUnitario.toStringAsFixed(2)}',
                   ),
-                )),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: () => context
+                        .read<QuickSaleViewModel>()
+                        .removeProduct(item.productoId),
+                  ),
+                ),
+              ),
+            ),
           const SizedBox(height: 8),
-          Text('Total: S/ ${quickSale.total.toStringAsFixed(2)}',
-              style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18)),
+          Text(
+            'Total: S/ ${quickSale.total.toStringAsFixed(2)}',
+            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 18),
+          ),
           const Divider(height: 32),
-          Text('Datos de la venta', style: Theme.of(context).textTheme.titleMedium),
+          Text(
+            'Datos de la venta',
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
           const SizedBox(height: 8),
           if (quickSale.loadingCatalogs)
-            const SizedBox(height: 100, child: LoadingView(message: 'Cargando catálogos...'))
+            const SizedBox(
+              height: 100,
+              child: LoadingView(message: 'Cargando catálogos...'),
+            )
           else ...[
             DropdownButtonFormField<PaymentMethod>(
-              value: quickSale.selectedPaymentMethod,
+              initialValue: quickSale.selectedPaymentMethod,
               decoration: const InputDecoration(
                 labelText: 'Método de pago',
                 prefixIcon: Icon(Icons.payments_outlined),
               ),
               items: quickSale.paymentMethods
-                  .map((method) => DropdownMenuItem(
-                        value: method,
-                        child: Text(method.nombre),
-                      ))
+                  .map(
+                    (method) => DropdownMenuItem(
+                      value: method,
+                      child: Text(method.nombre),
+                    ),
+                  )
                   .toList(),
               onChanged: (value) {
                 if (value != null) quickSale.selectPaymentMethod(value);
@@ -224,16 +281,16 @@ class _QuickSalePageState extends State<QuickSalePage> {
             ),
             const SizedBox(height: 12),
             DropdownButtonFormField<VoucherType>(
-              value: quickSale.selectedVoucherType,
+              initialValue: quickSale.selectedVoucherType,
               decoration: const InputDecoration(
                 labelText: 'Tipo de comprobante',
                 prefixIcon: Icon(Icons.receipt_outlined),
               ),
               items: quickSale.voucherTypes
-                  .map((type) => DropdownMenuItem(
-                        value: type,
-                        child: Text(type.nombre),
-                      ))
+                  .map(
+                    (type) =>
+                        DropdownMenuItem(value: type, child: Text(type.nombre)),
+                  )
                   .toList(),
               onChanged: (value) {
                 if (value != null) quickSale.selectVoucherType(value);

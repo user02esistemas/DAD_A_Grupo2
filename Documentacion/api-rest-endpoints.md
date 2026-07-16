@@ -16,6 +16,30 @@ Todas las respuestas siguen este formato:
 }
 ```
 
+Los listados administrativos paginados devuelven `data` con esta forma:
+
+```json
+{
+  "items": [],
+  "page": 1,
+  "size": 10,
+  "total": 100,
+  "totalPages": 10
+}
+```
+
+Parametros comunes para listados paginados:
+
+```text
+page=1
+size=10
+texto=busqueda
+sort=nombre
+dir=desc
+```
+
+`dir` acepta `asc` o `desc`. Si no se envia `page`, algunos endpoints de catalogo siguen devolviendo lista simple para alimentar combos.
+
 ## Publicos
 
 ### `GET /api/health`
@@ -63,12 +87,80 @@ Authorization: Bearer TOKEN
 | Metodo | Endpoint | Permiso |
 |---|---|---|
 | GET | `/api/catalogos/categorias` | `categorias.listar` |
+| GET | `/api/catalogos/categorias/{id}` | `categorias.listar` |
+| POST | `/api/catalogos/categorias` | `categorias.crear` |
+| PUT | `/api/catalogos/categorias` | `categorias.editar` |
+| DELETE | `/api/catalogos/categorias/{id}` | `categorias.eliminar` |
+| PUT | `/api/catalogos/categorias/{id}/activar` | `categorias.activar` |
 | GET | `/api/catalogos/unidades-medida` | `unidades.listar` |
+| DELETE | `/api/catalogos/unidades-medida/{id}` | `unidades.eliminar` |
+| PUT | `/api/catalogos/unidades-medida/{id}/activar` | `unidades.activar` |
 | GET | `/api/catalogos/metodos-pago` | Token valido |
 | GET | `/api/catalogos/comprobantes` | Token valido |
 | GET | `/api/catalogos/tipos-documento` | Token valido |
 | GET | `/api/catalogos/cargos` | Token valido |
-| GET | `/api/catalogos/nombres-precio` | Token valido |
+| GET | `/api/catalogos/nombres-precio` | `precios.listar` |
+
+Catalogos usados directamente por productos:
+
+```text
+GET /api/catalogos/categorias
+GET /api/catalogos/unidades-medida
+GET /api/catalogos/nombres-precio
+```
+
+Listados administrativos paginados:
+
+```text
+GET /api/catalogos/categorias?page=1&size=10&texto=pan&sort=nombre&dir=asc
+GET /api/catalogos/unidades-medida?page=1&size=10&texto=kg&sort=abreviatura&dir=asc
+```
+
+Filtro de estado para unidades de medida:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Filtro de estado para categorias:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Busqueda por campos:
+
+```text
+categorias: nombre, descripcion
+unidades-medida: nombre, abreviatura
+```
+
+Ordenamiento permitido:
+
+```text
+categorias: categoriaId, nombre, updatedAt
+unidades-medida: unidadMedidaId, nombre, abreviatura
+```
+
+Request para crear o actualizar categoria:
+
+```json
+{
+  "categoriaId": 1,
+  "nombre": "Panes",
+  "descripcion": "Productos horneados"
+}
+```
+
+Notas de alcance para productos:
+
+- Categorias tiene CRUD web/API porque es parte administrativa del modulo productos.
+- Unidades de medida se consumen como catalogo de lectura para registrar productos.
+- Nombres de precio se consumen como catalogo de lectura para crear o editar precios de producto.
 
 ### Productos
 
@@ -78,6 +170,130 @@ Authorization: Bearer TOKEN
 | GET | `/api/productos?texto=pan` | `productos.listar` |
 | GET | `/api/productos/{id}` | `productos.ver` |
 | GET | `/api/productos/{id}/stock` | `productos.ver` |
+| GET | `/api/productos/{id}/precios` | `precios.listar` |
+| POST | `/api/productos` | `productos.crear` |
+| PUT | `/api/productos/{id}` | `productos.editar` |
+| PUT | `/api/productos/{id}/stock` | `productos.editar` |
+| POST | `/api/productos/{id}/precios` | `precios.crear` |
+| PUT | `/api/productos/{id}/precios/{precioId}` | `precios.editar` |
+| DELETE | `/api/productos/{id}/precios/{precioId}` | `precios.eliminar` |
+| POST | `/api/productos/{id}/imagen` | `productos.editar` |
+| DELETE | `/api/productos/{id}/imagen` | `productos.editar` |
+| DELETE | `/api/productos/{id}` | `productos.eliminar` |
+| PUT | `/api/productos/{id}/activar` | `productos.activar` |
+
+Endpoints minimos para movil del Integrante 5:
+
+```text
+GET /api/productos
+GET /api/productos?texto=pan
+GET /api/productos/{id}
+GET /api/productos/{id}/stock
+GET /api/productos/{id}/precios
+```
+
+Listado administrativo paginado de productos:
+
+```text
+GET /api/productos?page=1&size=10&texto=pan&categoriaId=1&stockBajo=true&sort=nombre&dir=asc
+```
+
+Filtro de estado para productos:
+
+```text
+estado=activos    (valor por defecto)
+estado=inactivos
+estado=todos
+```
+
+Busqueda por campos:
+
+```text
+productos: nombre, descripcion, categoria
+```
+
+Filtros permitidos:
+
+```text
+categoriaId
+stockBajo
+```
+
+Ordenamiento permitido:
+
+```text
+nombre
+stock
+categoriaNombre
+updatedAt
+productoId
+```
+
+Campos principales devueltos por productos:
+
+```json
+{
+  "productoId": 1,
+  "nombre": "Pan frances",
+  "descripcion": "Unidad horneada",
+  "categoriaId": 1,
+  "categoriaNombre": "Panes",
+  "stock": 25,
+  "unidadVentaMinima": 1,
+  "unidadMedidaId": 1,
+  "unidadMedidaNombre": "Unidad",
+  "unidadMedidaAbreviatura": "und",
+  "medida": 1.00,
+  "foto": null,
+  "precios": []
+}
+```
+
+Campos principales devueltos por precios:
+
+```json
+{
+  "precioId": 1,
+  "productoId": 1,
+  "nombreId": 1,
+  "nombrePrecio": "Precio venta",
+  "precio": 0.50
+}
+```
+
+Request para crear o actualizar precio:
+
+```json
+{
+  "nombreId": 1,
+  "precio": 0.50
+}
+```
+
+Request para actualizar stock:
+
+```json
+{
+  "stock": 25
+}
+```
+
+Request para cargar imagen de producto:
+
+```json
+{
+  "imagen": "data:image/png;base64,..."
+}
+```
+
+La web selecciona el archivo desde un `input type="file"`, muestra una previsualizacion local y envia el contenido al endpoint. La API guarda el archivo en `uploads/productos/`, persiste una ruta corta en `Productos.Foto` y lo publica desde `/uploads/productos/{archivo}`. Se admiten JPG, PNG, WEBP y GIF con un maximo de 2 MB.
+
+Notas para consumo movil:
+
+- Todos los endpoints requieren `Authorization: Bearer TOKEN`.
+- Si el producto no existe, `/api/productos/{id}`, `/stock` y `/precios` responden `404`.
+- Si el producto existe pero no tiene precios, `/api/productos/{id}/precios` responde lista vacia.
+- No crear endpoints separados para movil; la app debe consumir estos mismos endpoints compartidos.
 
 ### Caja
 

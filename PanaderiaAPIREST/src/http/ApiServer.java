@@ -50,7 +50,9 @@ public class ApiServer {
 
         String path = exchange.getRequestURI().getPath();
         try {
-            if ("/api/health".equals(path)) {
+            if (path.startsWith("/uploads/")) {
+                UploadUtil.servir(exchange, path);
+            } else if ("/api/health".equals(path)) {
                 healthController.handle(exchange);
             } else if ("/api/auth/login".equals(path)) {
                 authController.login(exchange);

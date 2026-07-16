@@ -58,7 +58,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
             sesion.setPermisos(permisos);
             return sesion;
         } catch (SQLException ex) {
-            throw new RemoteException("Error al validar credenciales.", ex);
+            throw RemoteExceptionUtil.remote("Error al validar credenciales.", ex);
         }
     }
 
@@ -70,7 +70,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
             }
             return usuario;
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar usuario.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar usuario.", ex);
         }
     }
 
@@ -78,7 +78,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
         try {
             return permisoDAO.listarPorUsuario(usuarioId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar permisos por usuario.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar permisos por usuario.", ex);
         }
     }
 
@@ -86,7 +86,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
         try {
             return rolDAO.listarPorUsuario(usuarioId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar roles por usuario.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar roles por usuario.", ex);
         }
     }
 
@@ -98,7 +98,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
             }
             return usuarios;
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar usuarios.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar usuarios.", ex);
         }
     }
 
@@ -106,7 +106,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
         try {
             return rolDAO.listar();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar roles.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar roles.", ex);
         }
     }
 
@@ -120,7 +120,7 @@ public class SeguridadServiceImpl extends UnicastRemoteObject implements ISeguri
             }
             return resultado.toString();
         } catch (NoSuchAlgorithmException ex) {
-            throw new RemoteException("No se pudo calcular SHA-256.", ex);
+            throw RemoteExceptionUtil.remote("No se pudo calcular SHA-256.", ex);
         }
     }
 }

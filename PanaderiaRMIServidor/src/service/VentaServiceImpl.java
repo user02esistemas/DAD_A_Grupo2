@@ -26,7 +26,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return ventaDAO.registrar(venta);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al registrar venta: " + ex.getMessage(), ex);
+            throw RemoteExceptionUtil.remote("Error al registrar venta.", ex);
         }
     }
 
@@ -34,7 +34,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return ventaDAO.listar(fechaInicio, fechaFin);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar ventas.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar ventas.", ex);
         }
     }
 
@@ -42,7 +42,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return ventaDAO.buscarPorId(ventaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar venta.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar venta.", ex);
         }
     }
 
@@ -50,7 +50,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return detalleVentaDAO.listarPorVenta(ventaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar detalle de venta.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar detalle de venta.", ex);
         }
     }
 }
