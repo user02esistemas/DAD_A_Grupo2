@@ -63,12 +63,40 @@ Authorization: Bearer TOKEN
 | Metodo | Endpoint | Permiso |
 |---|---|---|
 | GET | `/api/catalogos/categorias` | `categorias.listar` |
+| GET | `/api/catalogos/categorias/{id}` | `categorias.listar` |
+| POST | `/api/catalogos/categorias` | `categorias.crear` |
+| PUT | `/api/catalogos/categorias` | `categorias.editar` |
+| DELETE | `/api/catalogos/categorias/{id}` | `categorias.eliminar` |
 | GET | `/api/catalogos/unidades-medida` | `unidades.listar` |
 | GET | `/api/catalogos/metodos-pago` | Token valido |
 | GET | `/api/catalogos/comprobantes` | Token valido |
 | GET | `/api/catalogos/tipos-documento` | Token valido |
 | GET | `/api/catalogos/cargos` | Token valido |
-| GET | `/api/catalogos/nombres-precio` | Token valido |
+| GET | `/api/catalogos/nombres-precio` | `precios.listar` |
+
+Catalogos usados directamente por productos:
+
+```text
+GET /api/catalogos/categorias
+GET /api/catalogos/unidades-medida
+GET /api/catalogos/nombres-precio
+```
+
+Request para crear o actualizar categoria:
+
+```json
+{
+  "categoriaId": 1,
+  "nombre": "Panes",
+  "descripcion": "Productos horneados"
+}
+```
+
+Notas de alcance para productos:
+
+- Categorias tiene CRUD web/API porque es parte administrativa del modulo productos.
+- Unidades de medida se consumen como catalogo de lectura para registrar productos.
+- Nombres de precio se consumen como catalogo de lectura para crear o editar precios de producto.
 
 ### Productos
 
@@ -78,6 +106,79 @@ Authorization: Bearer TOKEN
 | GET | `/api/productos?texto=pan` | `productos.listar` |
 | GET | `/api/productos/{id}` | `productos.ver` |
 | GET | `/api/productos/{id}/stock` | `productos.ver` |
+| GET | `/api/productos/{id}/precios` | `precios.listar` |
+| POST | `/api/productos` | `productos.crear` |
+| PUT | `/api/productos/{id}` | `productos.editar` |
+| PUT | `/api/productos/{id}/stock` | `productos.editar` |
+| POST | `/api/productos/{id}/precios` | `precios.crear` |
+| PUT | `/api/productos/{id}/precios/{precioId}` | `precios.editar` |
+| DELETE | `/api/productos/{id}` | `productos.eliminar` |
+
+Endpoints minimos para movil del Integrante 5:
+
+```text
+GET /api/productos
+GET /api/productos?texto=pan
+GET /api/productos/{id}
+GET /api/productos/{id}/stock
+GET /api/productos/{id}/precios
+```
+
+Campos principales devueltos por productos:
+
+```json
+{
+  "productoId": 1,
+  "nombre": "Pan frances",
+  "descripcion": "Unidad horneada",
+  "categoriaId": 1,
+  "categoriaNombre": "Panes",
+  "stock": 25,
+  "unidadVentaMinima": 1,
+  "unidadMedidaId": 1,
+  "unidadMedidaNombre": "Unidad",
+  "unidadMedidaAbreviatura": "und",
+  "medida": 1.00,
+  "foto": null,
+  "precios": []
+}
+```
+
+Campos principales devueltos por precios:
+
+```json
+{
+  "precioId": 1,
+  "productoId": 1,
+  "nombreId": 1,
+  "nombrePrecio": "Precio venta",
+  "precio": 0.50
+}
+```
+
+Request para crear o actualizar precio:
+
+```json
+{
+  "nombreId": 1,
+  "precio": 0.50
+}
+```
+
+Request para actualizar stock:
+
+```json
+{
+  "stock": 25
+}
+```
+
+Notas para consumo movil:
+
+- Todos los endpoints requieren `Authorization: Bearer TOKEN`.
+- Si el producto no existe, `/api/productos/{id}`, `/stock` y `/precios` responden `404`.
+- Si el producto existe pero no tiene precios, `/api/productos/{id}/precios` responde lista vacia.
+- No crear endpoints separados para movil; la app debe consumir estos mismos endpoints compartidos.
 
 ### Caja
 
