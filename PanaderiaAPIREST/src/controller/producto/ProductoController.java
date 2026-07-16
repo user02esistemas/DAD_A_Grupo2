@@ -14,7 +14,9 @@ import security.AuthContext;
 import security.PermissionGuard;
 import security.Permisos;
 
-/** Controlador REST del modulo productos. Consume IProductoService por RMI. */
+/**
+ * Controlador REST del modulo productos. Consume IProductoService por RMI.
+ */
 public class ProductoController {
 
     private final RMIServiceLocator locator;
@@ -31,7 +33,17 @@ public class ProductoController {
                 if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_LISTAR) == null) {
                     return;
                 }
+
                 String texto = RequestUtil.queryParam(exchange, "texto");
+                String conPrecios = RequestUtil.queryParam(exchange, "conPrecios");
+
+                // Si conPrecios=true, devolver productos con sus precios
+                if ("true".equalsIgnoreCase(conPrecios)) {
+                    ResponseUtil.ok(exchange, locator.productoService().listarProductosConPrecios(texto));
+                    return;
+                }
+
+                // Si no, comportamiento original
                 if (RequestUtil.queryParam(exchange, "page") != null) {
                     ResponseUtil.ok(exchange, locator.productoService().listarProductosPaginado(
                             texto,
@@ -45,6 +57,7 @@ public class ProductoController {
                     ));
                     return;
                 }
+
                 ResponseUtil.ok(exchange, locator.productoService().listarProductos(texto));
                 return;
             }

@@ -1,12 +1,7 @@
-/* 
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/JSP_Servlet/JavaScript.js to edit this template
- */
 import { apiGet, apiPost } from '../core/api.js';
-import { hasPermission } from '../core/permissions.js';
-import { toastError, toastSuccess, toastWarning, showToast } from '../core/toast.js';
+import { toastError, toastSuccess, toastWarning, toastInfo } from '../core/toast.js';
 
-// Elementos DOM
+// ================== DOM ELEMENTS ==================
 const inputBuscarProducto = document.getElementById('inputBuscarProducto');
 const btnBuscarProducto = document.getElementById('btnBuscarProducto');
 const btnLimpiarBusqueda = document.getElementById('btnLimpiarBusqueda');
@@ -15,11 +10,25 @@ const carritoLista = document.getElementById('carritoLista');
 const carritoCount = document.getElementById('carritoCount');
 const subtotalDisplay = document.getElementById('subtotalDisplay');
 const totalDisplay = document.getElementById('totalDisplay');
+
+// Elementos de pago con efectivo
+const divPagoEfectivo = document.getElementById('divPagoEfectivo');
+const inputPagoCon = document.getElementById('inputPagoCon');
+const vueltoDisplay = document.getElementById('vueltoDisplay');
+const vueltoMonto = document.getElementById('vueltoMonto');
+
+// Elementos de cliente (autocompletado)
 const inputBuscarCliente = document.getElementById('inputBuscarCliente');
-const btnLimpiarCliente = document.getElementById('btnLimpiarCliente');
+const clienteResultados = document.getElementById('clienteResultados');
+const btnVentaSinCliente = document.getElementById('btnVentaSinCliente');
 const clienteSeleccionado = document.getElementById('clienteSeleccionado');
 const clienteNombreDisplay = document.getElementById('clienteNombreDisplay');
 const clienteIdSeleccionado = document.getElementById('clienteIdSeleccionado');
+const clienteSinRegistro = document.getElementById('clienteSinRegistro');
+const btnQuitarCliente = document.getElementById('btnQuitarCliente');
+const btnQuitarSinCliente = document.getElementById('btnQuitarSinCliente');
+
+// Otros elementos
 const metodoPagoSelect = document.getElementById('metodoPagoSelect');
 const comprobanteSelect = document.getElementById('comprobanteSelect');
 const btnRegistrarVenta = document.getElementById('btnRegistrarVenta');
@@ -32,25 +41,34 @@ const sessionInfo = document.getElementById('sessionInfo');
 const sessionCajaNombre = document.getElementById('sessionCajaNombre');
 const sessionIdDisplay = document.getElementById('sessionIdDisplay');
 const cashClosedAlert = document.getElementById('cashClosedAlert');
+const listaPreciosSelect = document.getElementById('listaPreciosSelect');
+const precioInfo = document.getElementById('precioInfo');
 
-// Estado
+// Elementos del modal para vuelto
+const divVueltoConfirmacion = document.getElementById('divVueltoConfirmacion');
+const vueltoConfirmacionMonto = document.getElementById('vueltoConfirmacionMonto');
+
+// ================== ESTADO ==================
 let carrito = [];
 let productosEncontrados = [];
 let sesionActiva = null;
 let cajaIdActiva = null;
 let timeoutBusqueda = null;
+let timeoutCliente = null;
+let tiposPrecio = [];
+let listaPrecioSeleccionada = null;
+let nombrePrecioSeleccionado = '';
 
-// Inicialización
+// ================== INICIALIZACIÓN ==================
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarCatalogos();
     await verificarSesionCaja();
     await buscarProductos('');
 
-    // Eventos
+    // Eventos de productos
     btnBuscarProducto.addEventListener('click', () => buscarProductos(inputBuscarProducto.value));
     inputBuscarProducto.addEventListener('keyup', (e) => {
         if (e.key === 'Enter') buscarProductos(inputBuscarProducto.value);
-        // Búsqueda automática con debounce
         clearTimeout(timeoutBusqueda);
         timeoutBusqueda = setTimeout(() => buscarProductos(inputBuscarProducto.value), 500);
     });
@@ -58,15 +76,145 @@ document.addEventListener('DOMContentLoaded', async () => {
         inputBuscarProducto.value = '';
         buscarProductos('');
     });
-    inputBuscarCliente.addEventListener('keyup', (e) => {
-        if (e.key === 'Enter') buscarCliente(inputBuscarCliente.value);
+
+    // Eventos de cliente
+    inputBuscarCliente.addEventListener('input', (e) => {
+        const texto = e.target.value.trim();
+        clearTimeout(timeoutCliente);
+        if (texto.length < 2) {
+            clienteResultados.classList.add('hidden');
+            return;
+        }
+        timeoutCliente = setTimeout(() => buscarClientes(texto), 300);
     });
-    btnLimpiarCliente.addEventListener('click', limpiarCliente);
+
+    document.addEventListener('click', (e) => {
+        if (!inputBuscarCliente.contains(e.target) && !clienteResultados.contains(e.target)) {
+            clienteResultados.classList.add('hidden');
+        }
+    });
+
+    btnVentaSinCliente.addEventListener('click', seleccionarSinCliente);
+    btnQuitarCliente.addEventListener('click', () => {
+        inputBuscarCliente.value = '';
+        clienteIdSeleccionado.value = '';
+        clienteSeleccionado.classList.add('hidden');
+        clienteSinRegistro.classList.add('hidden');
+        inputBuscarCliente.focus();
+    });
+    btnQuitarSinCliente.addEventListener('click', () => {
+        clienteSinRegistro.classList.add('hidden');
+        inputBuscarCliente.value = '';
+        inputBuscarCliente.focus();
+    });
+
+    // Eventos de venta
     btnRegistrarVenta.addEventListener('click', registrarVenta);
-    btnCerrarModalVenta.addEventListener('click', () => modalVentaRegistrada.classList.add('hidden'));
+    btnCerrarModalVenta.addEventListener('click', () => {
+        modalVentaRegistrada.classList.add('hidden');
+        if (divVueltoConfirmacion) divVueltoConfirmacion.classList.add('hidden');
+    });
+
+    // Lista de precios - selección y cambio
+    listaPreciosSelect.addEventListener('change', (e) => {
+        const value = e.target.value;
+        if (value) {
+            const selectedOption = e.target.options[e.target.selectedIndex];
+            listaPrecioSeleccionada = parseInt(value);
+            nombrePrecioSeleccionado = selectedOption ? selectedOption.text : '';
+            precioInfo.textContent = `Mostrando precios: ${nombrePrecioSeleccionado}`;
+            
+            // Actualizar precios en el carrito
+            actualizarPreciosCarrito();
+            
+            // Refrescar la lista de productos con el nuevo precio
+            buscarProductos(inputBuscarProducto.value);
+        } else {
+            listaPrecioSeleccionada = null;
+            nombrePrecioSeleccionado = '';
+            precioInfo.textContent = 'Selecciona una lista para ver los precios';
+            buscarProductos(inputBuscarProducto.value);
+        }
+    });
+
+    // Evento para mostrar/ocultar pago en efectivo según método
+    metodoPagoSelect.addEventListener('change', manejarCambioMetodoPago);
+
+    // Evento para calcular vuelto
+    inputPagoCon.addEventListener('input', calcularVuelto);
 });
 
-// ================== 1. SESIÓN DE CAJA ==================
+// ================== 1. CATÁLOGOS ==================
+async function cargarCatalogos() {
+    try {
+        // 1. Métodos de pago
+        const metodos = await apiGet('/api/catalogos/metodos-pago');
+        metodoPagoSelect.innerHTML = '<option value="">Seleccione...</option>' +
+            metodos.map(m => `<option value="${m.metodoPagoId}">${m.nombre}</option>`).join('');
+        
+        // Seleccionar "Efectivo" por defecto
+        for (const option of metodoPagoSelect.options) {
+            if (option.text.toLowerCase().includes('efectivo')) {
+                metodoPagoSelect.value = option.value;
+                break;
+            }
+        }
+        // Si no encontró "Efectivo", seleccionar el primero
+        if (!metodoPagoSelect.value) {
+            metodoPagoSelect.value = metodos.length > 0 ? metodos[0].metodoPagoId : '';
+        }
+        // Aplicar visibilidad del campo de pago
+        manejarCambioMetodoPago();
+
+        // 2. Comprobantes
+        const comprobantes = await apiGet('/api/catalogos/comprobantes');
+        comprobanteSelect.innerHTML = '<option value="">Seleccione...</option>' +
+            comprobantes.map(c => `<option value="${c.comprobanteId}">${c.nombre}</option>`).join('');
+        
+        // Seleccionar "Boleta" por defecto
+        for (const option of comprobanteSelect.options) {
+            if (option.text.toLowerCase().includes('boleta')) {
+                comprobanteSelect.value = option.value;
+                break;
+            }
+        }
+        if (!comprobanteSelect.value) {
+            comprobanteSelect.value = comprobantes.length > 0 ? comprobantes[0].comprobanteId : '';
+        }
+
+        // 3. Listas de precios (Nombres de precio)
+        const tipos = await apiGet('/api/catalogos/nombres-precio');
+        if (tipos && tipos.length > 0) {
+            tiposPrecio = tipos;
+            listaPreciosSelect.innerHTML = '<option value="">Seleccione lista...</option>' +
+                tipos.map(t => `<option value="${t.nombreId}">${t.nombre}</option>`).join('');
+
+            // Seleccionar "Precio Minorista" por defecto
+            let seleccionado = false;
+            for (const option of listaPreciosSelect.options) {
+                if (option.text.toLowerCase().includes('minorista')) {
+                    listaPreciosSelect.value = option.value;
+                    listaPrecioSeleccionada = parseInt(option.value);
+                    nombrePrecioSeleccionado = option.text;
+                    seleccionado = true;
+                    break;
+                }
+            }
+            // Si no encontró "Minorista", seleccionar el primero
+            if (!seleccionado && tipos.length > 0) {
+                listaPreciosSelect.value = tipos[0].nombreId;
+                listaPrecioSeleccionada = tipos[0].nombreId;
+                nombrePrecioSeleccionado = tipos[0].nombre;
+            }
+            precioInfo.textContent = `Mostrando precios: ${nombrePrecioSeleccionado}`;
+        }
+    } catch (error) {
+        console.error('Error al cargar catálogos:', error);
+        toastError('No se pudieron cargar los catálogos.');
+    }
+}
+
+// ================== 2. SESIÓN DE CAJA ==================
 async function verificarSesionCaja() {
     try {
         const cajas = await apiGet('/api/caja/cajas');
@@ -76,7 +224,6 @@ async function verificarSesionCaja() {
             btnRegistrarVenta.disabled = true;
             return;
         }
-        // Buscar la primera caja con sesión abierta
         let encontrada = false;
         for (const caja of cajas) {
             const session = await apiGet(`/api/caja/cajas/${caja.cajaId}/sesion-abierta`);
@@ -107,21 +254,6 @@ async function verificarSesionCaja() {
     }
 }
 
-// ================== 2. CATÁLOGOS (Métodos Pago y Comprobantes) ==================
-async function cargarCatalogos() {
-    try {
-        const metodos = await apiGet('/api/catalogos/metodos-pago');
-        metodoPagoSelect.innerHTML = '<option value="">Seleccione...</option>' +
-            metodos.map(m => `<option value="${m.metodoPagoId}">${m.nombre}</option>`).join('');
-        
-        const comprobantes = await apiGet('/api/catalogos/comprobantes');
-        comprobanteSelect.innerHTML = '<option value="">Seleccione...</option>' +
-            comprobantes.map(c => `<option value="${c.comprobanteId}">${c.nombre}</option>`).join('');
-    } catch (error) {
-        toastError('No se pudieron cargar los catálogos.');
-    }
-}
-
 // ================== 3. PRODUCTOS ==================
 async function buscarProductos(texto) {
     if (!texto) {
@@ -133,7 +265,7 @@ async function buscarProductos(texto) {
         return;
     }
     try {
-        const productos = await apiGet(`/api/productos?texto=${encodeURIComponent(texto)}`);
+        const productos = await apiGet(`/api/productos?texto=${encodeURIComponent(texto)}&conPrecios=true`);
         productosEncontrados = productos || [];
         renderizarProductos(productosEncontrados);
     } catch (error) {
@@ -149,12 +281,62 @@ function renderizarProductos(productos) {
         </div>`;
         return;
     }
-    productosLista.innerHTML = productos.map(p => `
-        <div class="border border-gray-100 rounded-lg p-3 hover:bg-amber-50 cursor-pointer transition flex justify-between items-center producto-item" data-id="${p.productoId}">
+
+    const precioSeleccionado = listaPrecioSeleccionada;
+    const productosFiltrados = [];
+
+    productos.forEach(p => {
+        let precioUnitario = 0;
+        let precioNombre = 'Sin precio';
+        let tienePrecioSeleccionado = false;
+
+        if (precioSeleccionado && p.precios && p.precios.length > 0) {
+            const precioEncontrado = p.precios.find(pre => pre.nombreId === precioSeleccionado);
+            if (precioEncontrado) {
+                precioUnitario = Number(precioEncontrado.precio);
+                precioNombre = precioEncontrado.nombrePrecio || 'Precio';
+                tienePrecioSeleccionado = true;
+            } else {
+                // Si no tiene el precio seleccionado, NO mostrar el producto
+                return;
+            }
+        } else if (p.precios && p.precios.length > 0) {
+            const primerPrecio = p.precios[0];
+            precioUnitario = Number(primerPrecio.precio);
+            precioNombre = primerPrecio.nombrePrecio || 'Precio';
+            tienePrecioSeleccionado = true;
+        }
+
+        // Solo agregar si tiene precio
+        if (tienePrecioSeleccionado) {
+            productosFiltrados.push({
+                ...p,
+                precioUnitario,
+                precioNombre
+            });
+        }
+    });
+
+    if (productosFiltrados.length === 0) {
+        productosLista.innerHTML = `<div class="col-span-2 text-center text-gray-400 py-10">
+            <i class="bi bi-exclamation-triangle text-3xl mb-2 block"></i>
+            Ningún producto tiene el precio "${nombrePrecioSeleccionado || 'seleccionado'}".
+        </div>`;
+        return;
+    }
+
+    productosLista.innerHTML = productosFiltrados.map(p => `
+        <div class="border border-gray-100 rounded-lg p-3 hover:bg-amber-50 cursor-pointer transition flex justify-between items-center producto-item" 
+             data-id="${p.productoId}" 
+             data-precio="${p.precioUnitario}"
+             data-nombreprecio="${p.precioNombre}">
             <div>
                 <p class="font-bold text-sm text-gray-800">${p.nombre}</p>
                 <p class="text-xs text-gray-500">Stock: ${p.stock || 0} | ${p.categoriaNombre || 'Sin categoría'}</p>
-                <p class="text-sm font-mono font-bold text-amber-700">S/ ${Number(p.precioVenta || 0).toFixed(2)}</p>
+                <p class="text-sm font-mono font-bold text-amber-700">
+                    S/ ${p.precioUnitario.toFixed(2)}
+                    ${precioSeleccionado ? '' : '<span class="text-xs text-gray-400 font-normal ml-1">(' + p.precioNombre + ')</span>'}
+                </p>
             </div>
             <button class="btn-agregar bg-amber-600 hover:bg-amber-700 text-white rounded-full w-8 h-8 flex items-center justify-center text-xl font-bold">
                 <i class="bi bi-plus-lg"></i>
@@ -162,27 +344,28 @@ function renderizarProductos(productos) {
         </div>
     `).join('');
 
-    // Eventos de agregar
     document.querySelectorAll('.btn-agregar').forEach(btn => {
         btn.addEventListener('click', (e) => {
             e.stopPropagation();
             const item = btn.closest('.producto-item');
             const id = parseInt(item.dataset.id);
+            const precio = parseFloat(item.dataset.precio);
             const producto = productosEncontrados.find(p => p.productoId === id);
-            if (producto) agregarAlCarrito(producto);
+            if (producto) agregarAlCarrito(producto, precio);
         });
     });
     document.querySelectorAll('.producto-item').forEach(item => {
         item.addEventListener('click', () => {
             const id = parseInt(item.dataset.id);
+            const precio = parseFloat(item.dataset.precio);
             const producto = productosEncontrados.find(p => p.productoId === id);
-            if (producto) agregarAlCarrito(producto);
+            if (producto) agregarAlCarrito(producto, precio);
         });
     });
 }
 
 // ================== 4. CARRITO ==================
-function agregarAlCarrito(producto) {
+function agregarAlCarrito(producto, precioUnitario) {
     const existente = carrito.find(c => c.productoId === producto.productoId);
     if (existente) {
         if (existente.cantidad >= (producto.stock || 0)) {
@@ -198,7 +381,7 @@ function agregarAlCarrito(producto) {
         carrito.push({
             productoId: producto.productoId,
             nombre: producto.nombre,
-            precioUnitario: Number(producto.precioVenta || 0),
+            precioUnitario: precioUnitario,
             cantidad: 1,
             stock: producto.stock || 0
         });
@@ -212,6 +395,8 @@ function renderizarCarrito() {
         carritoCount.textContent = '0';
         subtotalDisplay.textContent = 'S/ 0.00';
         totalDisplay.textContent = 'S/ 0.00';
+        vueltoDisplay.classList.add('hidden');
+        inputPagoCon.value = '';
         return;
     }
 
@@ -232,7 +417,6 @@ function renderizarCarrito() {
 
     carritoCount.textContent = carrito.length;
 
-    // Eventos de cantidad
     document.querySelectorAll('.btn-cantidad-menos').forEach(btn => {
         btn.addEventListener('click', () => {
             const idx = parseInt(btn.dataset.index);
@@ -263,6 +447,9 @@ function renderizarCarrito() {
     });
 
     calcularTotales();
+    if (!divPagoEfectivo.classList.contains('hidden')) {
+        calcularVuelto();
+    }
 }
 
 function eliminarItem(index) {
@@ -274,41 +461,156 @@ function calcularTotales() {
     let subtotal = 0;
     carrito.forEach(item => subtotal += item.precioUnitario * item.cantidad);
     subtotalDisplay.textContent = `S/ ${subtotal.toFixed(2)}`;
-    totalDisplay.textContent = `S/ ${subtotal.toFixed(2)}`; // Sin impuestos por simplicidad
+    totalDisplay.textContent = `S/ ${subtotal.toFixed(2)}`;
 }
 
-// ================== 5. CLIENTE ==================
-async function buscarCliente(texto) {
-    if (!texto) return;
-    try {
-        const clientes = await apiGet(`/api/clientes?texto=${encodeURIComponent(texto)}`);
-        if (clientes && clientes.length > 0) {
-            // Seleccionar el primero (o mostrar lista, por simplicidad seleccionamos el primero)
-            seleccionarCliente(clientes[0]);
+// ================== 4.5. ACTUALIZAR PRECIOS EN CARRITO ==================
+function actualizarPreciosCarrito() {
+    if (carrito.length === 0 || !listaPrecioSeleccionada) return;
+
+    // Para cada producto en el carrito, buscar el nuevo precio en los productosEncontrados
+    const productosActualizados = [];
+    let carritoModificado = false;
+
+    carrito.forEach(item => {
+        const productoCompleto = productosEncontrados.find(p => p.productoId === item.productoId);
+        if (productoCompleto && productoCompleto.precios && productoCompleto.precios.length > 0) {
+            const precioEncontrado = productoCompleto.precios.find(pre => pre.nombreId === listaPrecioSeleccionada);
+            if (precioEncontrado) {
+                // Actualizar el precio
+                item.precioUnitario = Number(precioEncontrado.precio);
+                productosActualizados.push(item);
+            } else {
+                // El producto ya no tiene este precio: eliminarlo del carrito
+                carritoModificado = true;
+                toastWarning(`El producto "${item.nombre}" se eliminó del carrito porque no tiene el precio "${nombrePrecioSeleccionado}".`);
+            }
         } else {
-            toastWarning('No se encontró el cliente.');
+            // Producto sin precios: eliminarlo
+            carritoModificado = true;
+            toastWarning(`El producto "${item.nombre}" se eliminó del carrito porque no tiene precios.`);
         }
-    } catch (error) {
-        toastError('Error al buscar cliente.');
+    });
+
+    if (carritoModificado) {
+        carrito = productosActualizados;
+        renderizarCarrito();
+        toastInfo('Se actualizaron los precios del carrito.');
+    } else {
+        // Solo refrescar la vista del carrito si los precios cambiaron
+        renderizarCarrito();
     }
 }
 
-function seleccionarCliente(cliente) {
-    clienteIdSeleccionado.value = cliente.clienteId;
-    clienteNombreDisplay.textContent = `${cliente.persona.nombre} ${cliente.persona.apellido}`;
-    clienteSeleccionado.classList.remove('hidden');
-    inputBuscarCliente.value = '';
-    toastSuccess(`Cliente seleccionado: ${cliente.persona.nombre}`);
+// ================== 5. PAGO CON EFECTIVO ==================
+function manejarCambioMetodoPago() {
+    const selectedOption = metodoPagoSelect.options[metodoPagoSelect.selectedIndex];
+    const nombreMetodo = selectedOption ? selectedOption.text.toLowerCase() : '';
+
+    if (nombreMetodo.includes('efectivo')) {
+        divPagoEfectivo.classList.remove('hidden');
+        inputPagoCon.value = '';
+        vueltoDisplay.classList.add('hidden');
+        inputPagoCon.focus();
+    } else {
+        divPagoEfectivo.classList.add('hidden');
+        vueltoDisplay.classList.add('hidden');
+        inputPagoCon.value = '';
+    }
 }
 
-function limpiarCliente() {
+function calcularVuelto() {
+    const total = carrito.reduce((sum, item) => sum + (item.precioUnitario * item.cantidad), 0);
+    const pago = parseFloat(inputPagoCon.value) || 0;
+    const vuelto = pago - total;
+
+    if (pago > 0 && vuelto >= 0) {
+        vueltoMonto.textContent = `S/ ${vuelto.toFixed(2)}`;
+        vueltoDisplay.classList.remove('hidden');
+        // Cambiar estilo a verde (éxito)
+        vueltoDisplay.querySelector('span').className = 'inline-flex items-center gap-1 bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-medium';
+    } else if (pago > 0 && vuelto < 0) {
+        vueltoMonto.textContent = `Faltan S/ ${Math.abs(vuelto).toFixed(2)}`;
+        vueltoDisplay.classList.remove('hidden');
+        vueltoDisplay.querySelector('span').className = 'inline-flex items-center gap-1 bg-red-100 text-red-800 px-3 py-1 rounded-full text-xs font-medium';
+    } else {
+        vueltoDisplay.classList.add('hidden');
+    }
+}
+
+// ================== 6. CLIENTE ==================
+async function buscarClientes(texto) {
+    try {
+        const clientes = await apiGet(`/api/clientes?texto=${encodeURIComponent(texto)}`);
+        if (clientes && clientes.length > 0) {
+            renderizarResultadosClientes(clientes);
+        } else {
+            clienteResultados.innerHTML = `
+                <div class="px-4 py-3 text-sm text-gray-500 text-center">
+                    <i class="bi bi-emoji-frown mr-1"></i> No se encontraron clientes
+                </div>
+            `;
+            clienteResultados.classList.remove('hidden');
+        }
+    } catch (error) {
+        console.error('Error al buscar clientes:', error);
+        clienteResultados.innerHTML = `
+            <div class="px-4 py-3 text-sm text-red-500 text-center">
+                <i class="bi bi-exclamation-triangle mr-1"></i> Error de conexión
+            </div>
+        `;
+        clienteResultados.classList.remove('hidden');
+    }
+}
+
+function renderizarResultadosClientes(clientes) {
+    clienteResultados.innerHTML = clientes.map(c => {
+        const nombre = c.persona ? `${c.persona.nombre} ${c.persona.apellido}` : 'Sin nombre';
+        const doc = c.persona ? c.persona.numeroDocumento : 'S/D';
+        return `
+            <div class="resultado-cliente px-4 py-2 hover:bg-amber-50 cursor-pointer border-b border-gray-100 last:border-0 flex justify-between items-center"
+                 data-clienteid="${c.clienteId}"
+                 data-nombre="${nombre}">
+                <div>
+                    <span class="font-medium text-gray-800">${nombre}</span>
+                    <span class="text-xs text-gray-400 ml-2">${doc}</span>
+                </div>
+                <i class="bi bi-check-circle text-gray-300 hover:text-amber-600"></i>
+            </div>
+        `;
+    }).join('');
+
+    clienteResultados.querySelectorAll('.resultado-cliente').forEach(el => {
+        el.addEventListener('click', () => {
+            const id = parseInt(el.dataset.clienteid);
+            const nombre = el.dataset.nombre;
+            seleccionarCliente(id, nombre);
+        });
+    });
+
+    clienteResultados.classList.remove('hidden');
+}
+
+function seleccionarCliente(id, nombre) {
+    clienteIdSeleccionado.value = id;
+    clienteNombreDisplay.textContent = nombre;
+    clienteSeleccionado.classList.remove('hidden');
+    clienteSinRegistro.classList.add('hidden');
+    clienteResultados.classList.add('hidden');
+    inputBuscarCliente.value = '';
+    toastSuccess(`Cliente seleccionado: ${nombre}`);
+}
+
+function seleccionarSinCliente() {
     clienteIdSeleccionado.value = '';
     clienteSeleccionado.classList.add('hidden');
+    clienteSinRegistro.classList.remove('hidden');
+    clienteResultados.classList.add('hidden');
     inputBuscarCliente.value = '';
-    toastInfo('Venta sin cliente (cliente general)');
+    toastInfo('Venta sin cliente registrado (cliente general)');
 }
 
-// ================== 6. REGISTRAR VENTA ==================
+// ================== 7. REGISTRAR VENTA ==================
 async function registrarVenta() {
     if (carrito.length === 0) {
         toastWarning('Agrega productos al carrito.');
@@ -318,11 +620,29 @@ async function registrarVenta() {
         toastWarning('No hay sesión de caja activa.');
         return;
     }
+
     const metodoPagoId = parseInt(metodoPagoSelect.value);
     const comprobanteId = parseInt(comprobanteSelect.value);
     if (!metodoPagoId || !comprobanteId) {
         toastWarning('Selecciona método de pago y comprobante.');
         return;
+    }
+
+    const selectedOption = metodoPagoSelect.options[metodoPagoSelect.selectedIndex];
+    const nombreMetodo = selectedOption ? selectedOption.text.toLowerCase() : '';
+
+    const total = carrito.reduce((sum, item) => sum + (item.precioUnitario * item.cantidad), 0);
+    let vuelto = 0;
+    let pago = 0;
+
+    if (nombreMetodo.includes('efectivo')) {
+        pago = parseFloat(inputPagoCon.value) || 0;
+        if (pago < total) {
+            toastWarning(`El monto pagado (S/ ${pago.toFixed(2)}) es menor al total (S/ ${total.toFixed(2)}).`);
+            inputPagoCon.focus();
+            return;
+        }
+        vuelto = pago - total;
     }
 
     const payload = {
@@ -335,7 +655,6 @@ async function registrarVenta() {
             cantidad: item.cantidad,
             precioUnitario: item.precioUnitario
         }))
-        // NO enviamos trabajadorId, el backend lo inyecta desde el token
     };
 
     btnRegistrarVenta.disabled = true;
@@ -343,16 +662,33 @@ async function registrarVenta() {
 
     try {
         const venta = await apiPost('/api/ventas', payload);
-        // Éxito
         ventaConfirmadaId.textContent = venta.ventaId;
-        ventaConfirmadaTotal.textContent = `S/ ${Number(venta.montoTotal).toFixed(2)}`;
+        ventaConfirmadaTotal.textContent = `S/ ${total.toFixed(2)}`;
+
+        if (nombreMetodo.includes('efectivo') && vuelto > 0) {
+            if (divVueltoConfirmacion && vueltoConfirmacionMonto) {
+                divVueltoConfirmacion.classList.remove('hidden');
+                vueltoConfirmacionMonto.textContent = `S/ ${vuelto.toFixed(2)}`;
+            }
+        } else {
+            if (divVueltoConfirmacion) divVueltoConfirmacion.classList.add('hidden');
+        }
+
         modalVentaRegistrada.classList.remove('hidden');
 
-        // Limpiar carrito
         carrito = [];
         renderizarCarrito();
-        limpiarCliente();
-        await buscarProductos(inputBuscarProducto.value); // refrescar stock visualmente
+
+        clienteIdSeleccionado.value = '';
+        clienteSeleccionado.classList.add('hidden');
+        clienteSinRegistro.classList.add('hidden');
+        inputBuscarCliente.value = '';
+
+        inputPagoCon.value = '';
+        vueltoDisplay.classList.add('hidden');
+        divPagoEfectivo.classList.add('hidden');
+
+        await buscarProductos(inputBuscarProducto.value);
         toastSuccess('Venta registrada exitosamente');
     } catch (error) {
         console.error('Error al registrar venta:', error);
@@ -362,4 +698,3 @@ async function registrarVenta() {
         btnRegistrarVenta.innerHTML = '<i class="bi bi-cash-coin"></i> Registrar Venta';
     }
 }
-
