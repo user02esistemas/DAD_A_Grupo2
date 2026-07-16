@@ -10,10 +10,15 @@ import java.sql.SQLException;
 import java.util.List;
 import rmi.IPersonaService;
 
-/** Implementacion base de personas para que el servidor publique el contrato completo. */
-public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaService {
+/**
+ * Implementación base de personas para que el servidor publique el contrato
+ * completo.
+ */
+public class PersonaServiceImpl extends UnicastRemoteObject
+        implements IPersonaService {
 
     private static final long serialVersionUID = 1L;
+
     private final ClienteDAO clienteDAO = new ClienteDAO();
     private final TrabajadorDAO trabajadorDAO = new TrabajadorDAO();
 
@@ -21,47 +26,107 @@ public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaS
         super();
     }
 
-    public List<ClienteDTO> listarClientes(String texto) throws RemoteException {
+    @Override
+    public List<ClienteDTO> listarClientes(String texto)
+            throws RemoteException {
         try {
             return clienteDAO.listar(texto);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar clientes.", ex);
+            throw RemoteExceptionUtil.remote(
+                    "Error al listar clientes.",
+                    ex
+            );
         }
     }
 
-    public ClienteDTO buscarClientePorId(int clienteId) throws RemoteException {
+    @Override
+    public ClienteDTO buscarClientePorId(int clienteId)
+            throws RemoteException {
         try {
             return clienteDAO.buscarPorId(clienteId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar cliente.", ex);
+            throw RemoteExceptionUtil.remote(
+                    "Error al buscar cliente.",
+                    ex
+            );
         }
     }
 
-    public ClienteDTO registrarCliente(ClienteDTO cliente) throws RemoteException {
-        throw new RemoteException("Pendiente: registrar cliente sera completado por el responsable del modulo personas.");
+    @Override
+    public ClienteDTO registrarCliente(ClienteDTO cliente)
+            throws RemoteException {
+        try {
+            return clienteDAO.registrar(cliente);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote(
+                    "Error al registrar cliente.",
+                    ex
+            );
+        }
     }
 
-    public ClienteDTO actualizarCliente(ClienteDTO cliente) throws RemoteException {
-        throw new RemoteException("Pendiente: actualizar cliente sera completado por el responsable del modulo personas.");
+    @Override
+    public ClienteDTO actualizarCliente(ClienteDTO cliente)
+            throws RemoteException {
+        try {
+            return clienteDAO.actualizar(cliente);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote(
+                    "Error al actualizar cliente.",
+                    ex
+            );
+        }
     }
 
-    public boolean eliminarCliente(int clienteId) throws RemoteException {
-        throw new RemoteException("Pendiente: eliminar cliente sera completado por el responsable del modulo personas.");
+    @Override
+    public boolean eliminarCliente(int clienteId)
+            throws RemoteException {
+        try {
+            return clienteDAO.eliminar(clienteId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote(
+                    "Error al eliminar cliente.",
+                    ex
+            );
+        }
     }
 
-    public List<TrabajadorDTO> listarTrabajadores(String texto) throws RemoteException {
+    @Override
+    public List<TrabajadorDTO> listarTrabajadores(String texto)
+            throws RemoteException {
         try {
             return trabajadorDAO.listar(texto);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar trabajadores.", ex);
+            throw RemoteExceptionUtil.remote(
+                    "Error al listar trabajadores.",
+                    ex
+            );
         }
     }
 
-    public TrabajadorDTO buscarTrabajadorPorId(int trabajadorId) throws RemoteException {
+    @Override
+    public TrabajadorDTO buscarTrabajadorPorId(int trabajadorId)
+            throws RemoteException {
         try {
             return trabajadorDAO.buscarPorId(trabajadorId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar trabajador.", ex);
+            throw RemoteExceptionUtil.remote(
+                    "Error al buscar trabajador.",
+                    ex
+            );
+        }
+    }
+
+    @Override
+    public int obtenerTrabajadorIdPorUsuarioId(int usuarioId)
+            throws RemoteException {
+        try {
+            return trabajadorDAO.obtenerTrabajadorIdPorUsuarioId(usuarioId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote(
+                    "Error al obtener el trabajador asociado al usuario.",
+                    ex
+            );
         }
     }
 }

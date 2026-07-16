@@ -20,7 +20,7 @@ public interface IPersonaService extends Remote {
 
     /** Registra un cliente junto con sus datos personales. */
     ClienteDTO registrarCliente(ClienteDTO cliente) throws RemoteException;
-
+    
     /** Actualiza datos personales y datos propios del cliente. */
     ClienteDTO actualizarCliente(ClienteDTO cliente) throws RemoteException;
 
@@ -32,4 +32,6 @@ public interface IPersonaService extends Remote {
 
     /** Busca un trabajador por su identificador. */
     TrabajadorDTO buscarTrabajadorPorId(int trabajadorId) throws RemoteException;
+    
+    int obtenerTrabajadorIdPorUsuarioId(int usuarioId) throws RemoteException;
 }

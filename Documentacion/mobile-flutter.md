@@ -225,7 +225,29 @@ permissions.has('clientes.listar')
 
 - Lista productos desde `GET /api/productos`.
 - Permite buscar con `texto`.
+- Puede obtener detalle desde `GET /api/productos/{id}`.
+- Puede obtener stock desde `GET /api/productos/{id}/stock`.
+- La venta rapida obtiene precios desde `GET /api/productos/{id}/precios`.
 - Sirve como ejemplo para otros modulos.
+
+Endpoints compartidos disponibles para el Integrante 5:
+
+```text
+GET /api/productos
+GET /api/productos?texto=pan
+GET /api/productos/{id}
+GET /api/productos/{id}/stock
+GET /api/productos/{id}/precios
+```
+
+Repositorios moviles relacionados:
+
+```text
+ProductRepository.list
+ProductRepository.getById
+ProductRepository.getStock
+SaleRepository.getProductPrices
+```
 
 ## Verificacion
 

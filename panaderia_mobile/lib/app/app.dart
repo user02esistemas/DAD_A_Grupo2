@@ -5,6 +5,7 @@ import '../core/permissions/permission_service.dart';
 import '../core/session/session_manager.dart';
 import '../features/auth/repositories/auth_repository.dart';
 import '../features/products/repositories/product_repository.dart';
+import '../features/sales/repositories/sale_repository.dart';
 import 'app_router.dart';
 import 'app_theme.dart';
 
@@ -14,11 +15,13 @@ class PanaderiaApp extends StatelessWidget {
     required this.sessionManager,
     required this.authRepository,
     required this.productRepository,
+    required this.saleRepository,
   });
 
   final SessionManager sessionManager;
   final AuthRepository authRepository;
   final ProductRepository productRepository;
+  final SaleRepository saleRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -30,6 +33,7 @@ class PanaderiaApp extends StatelessWidget {
         Provider<PermissionService>(create: (_) => PermissionService(sessionManager)),
         Provider<AuthRepository>.value(value: authRepository),
         Provider<ProductRepository>.value(value: productRepository),
+        Provider<SaleRepository>.value(value: saleRepository),
       ],
       child: MaterialApp.router(
         debugShowCheckedModeBanner: false,
