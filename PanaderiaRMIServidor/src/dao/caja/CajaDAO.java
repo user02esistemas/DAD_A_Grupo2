@@ -5,6 +5,7 @@ import dto.caja.CajaDTO;
 import dto.caja.MovimientoCajaDTO;
 import dto.caja.ResumenCajaDTO;
 import dto.caja.SesionCajaDTO;
+import dto.common.PageDTO;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
@@ -151,6 +152,42 @@ public class CajaDAO {
             }
         }
         return lista;
+    }
+
+    public PageDTO listarSesionesCajaPaginado(Date fechaInicio, Date fechaFin, String estado, int page, int size)
+            throws SQLException {
+        int pagina = Math.max(page, 1);
+        int tamanio = Math.max(1, Math.min(size, 100));
+        int offset = (pagina - 1) * tamanio;
+        String where = sesionWhere(fechaInicio, fechaFin, estado);
+        String sql = selectSesionBase() + where + "ORDER BY sc.FechaApertura DESC "
+                + "OFFSET ? ROWS FETCH NEXT ? ROWS ONLY";
+        String countSql = "SELECT COUNT(*) FROM SesionesCaja sc " + where;
+        List<SesionCajaDTO> lista = new ArrayList<SesionCajaDTO>();
+        int total;
+
+        try (Connection cn = ConexionBD.obtenerConexion()) {
+            try (PreparedStatement ps = cn.prepareStatement(sql)) {
+                int index = setSesionFilterParams(ps, fechaInicio, fechaFin, estado);
+                ps.setInt(index++, offset);
+                ps.setInt(index, tamanio);
+                try (ResultSet rs = ps.executeQuery()) {
+                    while (rs.next()) {
+                        lista.add(mapSesion(rs));
+                    }
+                }
+            }
+
+            try (PreparedStatement ps = cn.prepareStatement(countSql)) {
+                setSesionFilterParams(ps, fechaInicio, fechaFin, estado);
+                try (ResultSet rs = ps.executeQuery()) {
+                    rs.next();
+                    total = rs.getInt(1);
+                }
+            }
+        }
+
+        return new PageDTO(lista, pagina, tamanio, total);
     }
 
     public MovimientoCajaDTO registrarMovimientoCaja(MovimientoCajaDTO movimiento) throws SQLException {
@@ -365,5 +402,34 @@ public class CajaDAO {
 
     private BigDecimal valor(BigDecimal valor) {
         return valor == null ? BigDecimal.ZERO : valor;
+    }
+
+    private String sesionWhere(Date fechaInicio, Date fechaFin, String estado) {
+        StringBuilder where = new StringBuilder("WHERE sc.DeletedAt IS NULL ");
+        if (fechaInicio != null) {
+            where.append("AND sc.FechaApertura >= ? ");
+        }
+        if (fechaFin != null) {
+            where.append("AND sc.FechaApertura < ? ");
+        }
+        if (estado != null && !estado.trim().isEmpty()) {
+            where.append("AND sc.Estado = ? ");
+        }
+        return where.toString();
+    }
+
+    private int setSesionFilterParams(PreparedStatement ps, Date fechaInicio, Date fechaFin, String estado)
+            throws SQLException {
+        int index = 1;
+        if (fechaInicio != null) {
+            ps.setTimestamp(index++, new Timestamp(fechaInicio.getTime()));
+        }
+        if (fechaFin != null) {
+            ps.setTimestamp(index++, new Timestamp(fechaFin.getTime()));
+        }
+        if (estado != null && !estado.trim().isEmpty()) {
+            ps.setString(index++, estado.trim());
+        }
+        return index;
     }
 }

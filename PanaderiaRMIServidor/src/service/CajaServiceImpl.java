@@ -5,6 +5,7 @@ import dto.caja.CajaDTO;
 import dto.caja.MovimientoCajaDTO;
 import dto.caja.ResumenCajaDTO;
 import dto.caja.SesionCajaDTO;
+import dto.common.PageDTO;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
@@ -67,6 +68,15 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
             return cajaDAO.listarSesionesCaja(fechaInicio, fechaFin);
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar sesiones de caja.", ex);
+        }
+    }
+
+    public PageDTO listarSesionesCajaPaginado(Date fechaInicio, Date fechaFin, String estado, int page, int size)
+            throws RemoteException {
+        try {
+            return cajaDAO.listarSesionesCajaPaginado(fechaInicio, fechaFin, estado, page, size);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar sesiones de caja paginadas.", ex);
         }
     }
 

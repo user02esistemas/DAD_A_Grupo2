@@ -4,6 +4,7 @@ import dto.caja.CajaDTO;
 import dto.caja.MovimientoCajaDTO;
 import dto.caja.ResumenCajaDTO;
 import dto.caja.SesionCajaDTO;
+import dto.common.PageDTO;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.Date;
@@ -31,6 +32,9 @@ public interface ICajaService extends Remote {
 
     /** Lista sesiones de caja en un rango de fechas opcional. */
     List<SesionCajaDTO> listarSesionesCaja(Date fechaInicio, Date fechaFin) throws RemoteException;
+
+    /** Lista sesiones de caja filtradas y paginadas, ordenadas por apertura descendente. */
+    PageDTO listarSesionesCajaPaginado(Date fechaInicio, Date fechaFin, String estado, int page, int size) throws RemoteException;
 
     /** Registra un movimiento manual o generado por una venta. */
     MovimientoCajaDTO registrarMovimientoCaja(MovimientoCajaDTO movimiento) throws RemoteException;
