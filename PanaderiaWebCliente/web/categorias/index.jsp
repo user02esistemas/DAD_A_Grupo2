@@ -5,7 +5,6 @@
     <% request.setAttribute("pageTitle", "Categorías"); %>
     <%@ include file="../WEB-INF/fragments/head.jspf" %>
 </head>
-
 <body class="min-h-screen text-stone-900">
 
     <%@ include file="../WEB-INF/fragments/sidebar.jspf" %>
@@ -19,16 +18,24 @@
             <section class="mb-6 flex flex-col justify-between gap-4 md:flex-row md:items-center">
 
                 <div>
-
                     <p class="text-sm font-bold uppercase tracking-wide text-pan-600">
-                        Módulo catálogos
+                        Módulo categorías
                     </p>
 
-                    <h1 class="text-3xl font-black">
-                        Categorías
+                    <h1 class="text-3xl font-black text-stone-900">
+                        Listado de categorías
                     </h1>
-
                 </div>
+
+                <a
+                    href="<%=request.getContextPath()%>/categorias/nuevo.jsp"
+                    class="btn-primary"
+                    data-permission="categorias.crear">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Nueva categoría
+
+                </a>
 
             </section>
 
@@ -75,6 +82,10 @@
                                     Descripción
                                 </th>
 
+                                <th class="px-4 py-3 text-right">
+                                    Acciones
+                                </th>
+
                             </tr>
 
                         </thead>
@@ -92,6 +103,71 @@
             </section>
 
         </main>
+
+    </div>
+
+    <!-- Modal Ver Categoría -->
+
+    <div id="categoryModal"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50">
+
+        <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl">
+
+            <div class="flex items-center justify-between border-b px-6 py-4">
+
+                <h2 class="text-xl font-black">
+                    Información de la categoría
+                </h2>
+
+                <button
+                    id="closeCategoryModal"
+                    class="text-2xl text-stone-500 hover:text-black"
+                    type="button">
+
+                    &times;
+
+                </button>
+
+            </div>
+
+            <div class="grid gap-4 p-6">
+
+                <div>
+
+                    <label class="text-xs text-stone-500">
+                        Nombre
+                    </label>
+
+                    <div id="modalNombre" class="font-bold"></div>
+
+                </div>
+
+                <div>
+
+                    <label class="text-xs text-stone-500">
+                        Descripción
+                    </label>
+
+                    <div id="modalDescripcion"></div>
+
+                </div>
+
+            </div>
+
+            <div class="flex justify-end border-t px-6 py-4">
+
+                <button
+                    id="closeCategoryButton"
+                    class="btn-secondary"
+                    type="button">
+
+                    Cerrar
+
+                </button>
+
+            </div>
+
+        </div>
 
     </div>
 

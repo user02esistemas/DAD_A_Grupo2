@@ -19,6 +19,18 @@ public interface ICatalogoService extends Remote {
 
     /** Lista categorias activas de productos. */
     List<CategoriaDTO> listarCategorias() throws RemoteException;
+    
+    /** Busca una categoria por su identificador. */
+    CategoriaDTO buscarCategoriaPorId(Integer categoriaId) throws RemoteException;
+
+    /** Registra una nueva categoria. */
+    CategoriaDTO registrarCategoria(CategoriaDTO categoria) throws RemoteException;
+
+    /** Actualiza una categoria existente. */
+    CategoriaDTO actualizarCategoria(CategoriaDTO categoria) throws RemoteException;
+
+    /** Elimina logicamente una categoria. */
+    boolean eliminarCategoria(Integer categoriaId) throws RemoteException;
 
     /** Lista unidades de medida disponibles para productos. */
     List<UnidadMedidaDTO> listarUnidadesMedida() throws RemoteException;

@@ -24,6 +24,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         super();
     }
 
+    @Override
     public List<CategoriaDTO> listarCategorias() throws RemoteException {
         try {
             return catalogoDAO.listarCategorias();
@@ -31,7 +32,51 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
             throw new RemoteException("Error al listar categorias.", ex);
         }
     }
+    
+    @Override
+    public CategoriaDTO buscarCategoriaPorId(Integer categoriaId)
+            throws RemoteException {
 
+        try {
+
+            return catalogoDAO.buscarCategoriaPorId(categoriaId);
+
+        } catch (SQLException ex) {
+
+            throw new RemoteException(
+                    "Error al buscar categoria por id.", ex);
+
+        }
+    }
+
+    @Override
+    public CategoriaDTO registrarCategoria(CategoriaDTO categoria) throws RemoteException {
+        try {
+            return catalogoDAO.registrarCategoria(categoria);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al registrar categoria.", ex);
+        }
+    }
+
+    @Override
+    public CategoriaDTO actualizarCategoria(CategoriaDTO categoria) throws RemoteException {
+        try {
+            return catalogoDAO.actualizarCategoria(categoria);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al actualizar categoria.", ex);
+        }
+    }
+
+    @Override
+    public boolean eliminarCategoria(Integer categoriaId) throws RemoteException {
+        try {
+            return catalogoDAO.eliminarCategoria(categoriaId);
+        } catch (SQLException ex) {
+            throw new RemoteException("Error al eliminar categoria.", ex);
+        }
+    }
+
+    @Override
     public List<UnidadMedidaDTO> listarUnidadesMedida() throws RemoteException {
         try {
             return catalogoDAO.listarUnidadesMedida();
@@ -40,6 +85,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         }
     }
 
+    @Override
     public List<MetodoPagoDTO> listarMetodosPago() throws RemoteException {
         try {
             return catalogoDAO.listarMetodosPago();
@@ -48,6 +94,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         }
     }
 
+    @Override
     public List<ComprobanteDTO> listarComprobantes() throws RemoteException {
         try {
             return catalogoDAO.listarComprobantes();
@@ -56,6 +103,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         }
     }
 
+    @Override
     public List<TipoDocumentoDTO> listarTiposDocumento() throws RemoteException {
         try {
             return catalogoDAO.listarTiposDocumento();
@@ -64,6 +112,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         }
     }
 
+    @Override
     public List<CargoDTO> listarCargos() throws RemoteException {
         try {
             return catalogoDAO.listarCargos();
@@ -72,6 +121,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         }
     }
 
+    @Override
     public List<NombrePrecioDTO> listarNombresPrecio() throws RemoteException {
         try {
             return catalogoDAO.listarNombresPrecio();
