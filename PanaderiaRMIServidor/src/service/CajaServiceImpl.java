@@ -26,7 +26,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.listarCajas();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar cajas.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar cajas.", ex);
         }
     }
 
@@ -34,7 +34,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.buscarCajaPorId(cajaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar caja.", ex);
         }
     }
 
@@ -42,7 +42,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.abrirCaja(sesion);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al abrir caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al abrir caja.", ex);
         }
     }
 
@@ -50,7 +50,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.cerrarCaja(sesion);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al cerrar caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al cerrar caja.", ex);
         }
     }
 
@@ -58,7 +58,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.obtenerSesionAbierta(cajaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al obtener sesion abierta.", ex);
+            throw RemoteExceptionUtil.remote("Error al obtener sesion abierta.", ex);
         }
     }
 
@@ -66,7 +66,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.listarSesionesCaja(fechaInicio, fechaFin);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar sesiones de caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar sesiones de caja.", ex);
         }
     }
 
@@ -74,7 +74,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.registrarMovimientoCaja(movimiento);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al registrar movimiento de caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al registrar movimiento de caja.", ex);
         }
     }
 
@@ -82,7 +82,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.anularMovimientoCaja(movimientoCajaId, usuarioId, motivo);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al anular movimiento de caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al anular movimiento de caja.", ex);
         }
     }
 
@@ -90,7 +90,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.listarMovimientosCaja(sesionCajaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar movimientos de caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar movimientos de caja.", ex);
         }
     }
 
@@ -98,7 +98,7 @@ public class CajaServiceImpl extends UnicastRemoteObject implements ICajaService
         try {
             return cajaDAO.obtenerResumenCaja(sesionCajaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al obtener resumen de caja.", ex);
+            throw RemoteExceptionUtil.remote("Error al obtener resumen de caja.", ex);
         }
     }
 }

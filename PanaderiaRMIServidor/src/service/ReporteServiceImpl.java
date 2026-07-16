@@ -24,7 +24,7 @@ public class ReporteServiceImpl extends UnicastRemoteObject implements IReporteS
         try {
             return reporteDAO.obtenerDashboard();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al obtener dashboard.", ex);
+            throw RemoteExceptionUtil.remote("Error al obtener dashboard.", ex);
         }
     }
 
@@ -32,7 +32,7 @@ public class ReporteServiceImpl extends UnicastRemoteObject implements IReporteS
         try {
             return reporteDAO.reporteVentas(fechaInicio, fechaFin);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al generar reporte de ventas.", ex);
+            throw RemoteExceptionUtil.remote("Error al generar reporte de ventas.", ex);
         }
     }
 }

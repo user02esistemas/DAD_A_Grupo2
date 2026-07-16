@@ -25,7 +25,7 @@ public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaS
         try {
             return clienteDAO.listar(texto);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar clientes.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar clientes.", ex);
         }
     }
 
@@ -33,7 +33,7 @@ public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaS
         try {
             return clienteDAO.buscarPorId(clienteId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar cliente.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar cliente.", ex);
         }
     }
 
@@ -53,7 +53,7 @@ public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaS
         try {
             return trabajadorDAO.listar(texto);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar trabajadores.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar trabajadores.", ex);
         }
     }
 
@@ -61,7 +61,7 @@ public class PersonaServiceImpl extends UnicastRemoteObject implements IPersonaS
         try {
             return trabajadorDAO.buscarPorId(trabajadorId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar trabajador.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar trabajador.", ex);
         }
     }
 }
