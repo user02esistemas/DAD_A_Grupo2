@@ -29,7 +29,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarCategorias();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar categorias.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar categorias.", ex);
         }
     }
     
@@ -43,7 +43,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
 
         } catch (SQLException ex) {
 
-            throw new RemoteException(
+            throw RemoteExceptionUtil.remote(
                     "Error al buscar categoria por id.", ex);
 
         }
@@ -54,7 +54,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.registrarCategoria(categoria);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al registrar categoria.", ex);
+            throw RemoteExceptionUtil.remote("Error al registrar categoria.", ex);
         }
     }
 
@@ -63,7 +63,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.actualizarCategoria(categoria);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al actualizar categoria.", ex);
+            throw RemoteExceptionUtil.remote("Error al actualizar categoria.", ex);
         }
     }
 
@@ -72,7 +72,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.eliminarCategoria(categoriaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al eliminar categoria.", ex);
+            throw RemoteExceptionUtil.remote("Error al eliminar categoria.", ex);
         }
     }
 
@@ -81,7 +81,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarUnidadesMedida();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar unidades de medida.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar unidades de medida.", ex);
         }
     }
 
@@ -90,7 +90,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarMetodosPago();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar metodos de pago.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar metodos de pago.", ex);
         }
     }
 
@@ -99,7 +99,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarComprobantes();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar comprobantes.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar comprobantes.", ex);
         }
     }
 
@@ -108,7 +108,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarTiposDocumento();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar tipos de documento.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar tipos de documento.", ex);
         }
     }
 
@@ -117,7 +117,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarCargos();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar cargos.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar cargos.", ex);
         }
     }
 
@@ -126,7 +126,7 @@ public class CatalogoServiceImpl extends UnicastRemoteObject implements ICatalog
         try {
             return catalogoDAO.listarNombresPrecio();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar nombres de precio.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar nombres de precio.", ex);
         }
     }
 }

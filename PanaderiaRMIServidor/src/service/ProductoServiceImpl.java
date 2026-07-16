@@ -30,7 +30,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         try {
             return productoDAO.listar(texto);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar productos.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar productos.", ex);
         }
     }
 
@@ -42,7 +42,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
             }
             return producto;
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar producto.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar producto.", ex);
         }
     }
 
@@ -55,7 +55,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
 
         } catch (SQLException ex) {
 
-            throw new RemoteException("Error al registrar producto.", ex);
+            throw RemoteExceptionUtil.remote("Error al registrar producto.", ex);
 
         }
 
@@ -76,7 +76,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
 
         } catch (SQLException ex) {
 
-            throw new RemoteException("Error al actualizar producto.", ex);
+            throw RemoteExceptionUtil.remote("Error al actualizar producto.", ex);
 
         }
     }
@@ -90,7 +90,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
 
         } catch (SQLException ex) {
 
-            throw new RemoteException("Error al eliminar producto.", ex);
+            throw RemoteExceptionUtil.remote("Error al eliminar producto.", ex);
 
         }
     }
@@ -99,7 +99,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         try {
             return stockDAO.consultarStock(productoId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al consultar stock.", ex);
+            throw RemoteExceptionUtil.remote("Error al consultar stock.", ex);
         }
     }
 
@@ -107,7 +107,7 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         try {
             return stockDAO.actualizarStock(productoId, nuevoStock);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al actualizar stock.", ex);
+            throw RemoteExceptionUtil.remote("Error al actualizar stock.", ex);
         }
     }
 
@@ -115,19 +115,23 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
         try {
             return precioDAO.listarPorProducto(productoId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar precios del producto.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar precios del producto.", ex);
         }
     }
 
     public PrecioDTO guardarPrecio(PrecioDTO precio) throws RemoteException {
-        throw new RemoteException("Pendiente: guardar precio sera completado por el responsable del modulo productos.");
+        try {
+            return precioDAO.guardar(precio);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al guardar precio del producto.", ex);
+        }
     }
 
     public List<SurtidoDTO> listarSurtidos() throws RemoteException {
         try {
             return surtidoDAO.listar();
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar surtidos.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar surtidos.", ex);
         }
     }
 }

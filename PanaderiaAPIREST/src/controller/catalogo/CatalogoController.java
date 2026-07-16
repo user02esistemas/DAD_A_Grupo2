@@ -290,7 +290,7 @@ public class CatalogoController {
                     && "/api/catalogos/nombres-precio".equals(path)) {
 
                 if (PermissionGuard.requirePermission(exchange,
-                        Permisos.CATEGORIAS_LISTAR) == null) {
+                        Permisos.PRECIOS_LISTAR) == null) {
                     return;
                 }
 

@@ -121,7 +121,11 @@ public class CatalogoDAO {
             ps.setString(2, categoria.getDescripcion());
             ps.setInt(3, categoria.getCategoriaId());
 
-            ps.executeUpdate();
+            int filas = ps.executeUpdate();
+
+            if (filas == 0) {
+                return null;
+            }
 
             return categoria;
         }
