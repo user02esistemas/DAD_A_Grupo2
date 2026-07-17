@@ -45,6 +45,15 @@
                     </div>
                 </div>
 
+                <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-100 mb-6" data-permission="ventas.crear">
+                    <div class="flex flex-col gap-3 lg:flex-row lg:items-end">
+                        <div class="flex-1"><label for="surtidoSelect" class="mb-1 block text-sm font-semibold text-gray-700"><i class="bi bi-grid-3x3-gap mr-1"></i> Surtido r&aacute;pido</label><select id="surtidoSelect" class="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-amber-500"><option value="">Seleccione un surtido...</option></select></div>
+                        <div class="w-full lg:w-44"><label for="surtidoBudgetInput" class="mb-1 block text-sm font-semibold text-gray-700">Presupuesto (S/)</label><input id="surtidoBudgetInput" type="number" min="0.01" step="0.01" placeholder="0.00" class="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></div>
+                        <button id="suggestBundleButton" type="button" class="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-amber-600 px-4 text-sm font-semibold text-white transition hover:bg-amber-700"><i class="bi bi-magic"></i> Sugerir</button>
+                    </div>
+                    <div id="bundleSuggestionPanel" class="mt-4 hidden rounded-lg border border-amber-100 bg-amber-50/50 p-3"></div>
+                </div>
+
                 <!-- Mensaje de caja cerrada -->
                 <div id="cashClosedAlert" class="hidden bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded-lg mb-6 flex items-center justify-between">
                     <div>

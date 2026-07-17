@@ -279,6 +279,19 @@ La visibilidad del modulo usa `trabajadores.listar`. Las acciones usan `trabajad
 
 El payload, filtros paginados y reglas de baja logica estan documentados en `Documentacion/api-rest-endpoints.md`, seccion **Empleados**.
 
+### Surtidos API Ready
+
+El cliente movil puede reutilizar el contrato de surtidos sin conectarse a RMI ni SQL Server:
+
+```text
+GET /api/surtidos?page=1&size=10&estado=activos
+GET /api/surtidos/{id}
+GET /api/surtidos/disponibles
+POST /api/surtidos/{id}/sugerencia
+```
+
+La sugerencia requiere `presupuesto` y `nombrePrecioId`, y devuelve productos con cantidad, stock, precio unitario y subtotal. Para ventas moviles se agregan esos resultados al carrito local y se registra la venta normal mediante `POST /api/ventas`.
+
 ## Verificacion
 
 Comandos ejecutados correctamente:

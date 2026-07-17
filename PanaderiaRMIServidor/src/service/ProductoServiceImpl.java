@@ -8,6 +8,7 @@ import dto.common.PageDTO;
 import dto.producto.PrecioDTO;
 import dto.producto.ProductoDTO;
 import dto.producto.SurtidoDTO;
+import dto.producto.SurtidoSugerenciaDTO;
 import java.rmi.RemoteException;
 import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
@@ -174,6 +175,75 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
             return surtidoDAO.listar();
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar surtidos.", ex);
+        }
+    }
+
+    @Override
+    public PageDTO listarSurtidosPaginado(String texto, String estado, int page, int size, String sort, String dir) throws RemoteException {
+        try {
+            return surtidoDAO.listarPaginado(texto, estado, page, size, sort, dir);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar surtidos.", ex);
+        }
+    }
+
+    @Override
+    public SurtidoDTO buscarSurtidoPorId(int surtidoId) throws RemoteException {
+        try {
+            return surtidoDAO.buscarPorId(surtidoId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al buscar surtido.", ex);
+        }
+    }
+
+    @Override
+    public SurtidoDTO registrarSurtido(SurtidoDTO surtido) throws RemoteException {
+        try {
+            return surtidoDAO.registrar(surtido);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al registrar surtido.", ex);
+        }
+    }
+
+    @Override
+    public SurtidoDTO actualizarSurtido(SurtidoDTO surtido) throws RemoteException {
+        try {
+            return surtidoDAO.actualizar(surtido);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al actualizar surtido.", ex);
+        }
+    }
+
+    @Override
+    public boolean desactivarSurtido(int surtidoId) throws RemoteException {
+        try {
+            return surtidoDAO.desactivar(surtidoId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al desactivar surtido.", ex);
+        }
+    }
+
+    @Override
+    public boolean activarSurtido(int surtidoId) throws RemoteException {
+        try {
+            return surtidoDAO.activar(surtidoId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al activar surtido.", ex);
+        }
+    }
+
+    @Override
+    public SurtidoSugerenciaDTO sugerirSurtido(int surtidoId, java.math.BigDecimal presupuesto, int nombrePrecioId) throws RemoteException {
+        try {
+            return surtidoDAO.sugerir(surtidoId, presupuesto, nombrePrecioId);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al generar surtido sugerido.", ex);
         }
     }
 

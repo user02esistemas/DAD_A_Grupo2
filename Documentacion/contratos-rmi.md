@@ -80,6 +80,13 @@ actualizarStock
 listarPreciosPorProducto
 guardarPrecio
 listarSurtidos
+listarSurtidosPaginado
+buscarSurtidoPorId
+registrarSurtido
+actualizarSurtido
+desactivarSurtido
+activarSurtido
+sugerirSurtido
 ```
 
 ### `ISeguridadService`

@@ -345,6 +345,50 @@ Request movimiento manual:
 }
 ```
 
+### Surtidos
+
+Un surtido agrupa productos activos para administracion y sugerencias rapidas en POS. La cantidad de items se calcula en servidor a partir de los productos distintos enviados.
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/surtidos` | `surtidos.listar` |
+| GET | `/api/surtidos/{id}` | `surtidos.listar` |
+| GET | `/api/surtidos/productos-disponibles` | `surtidos.listar` |
+| POST | `/api/surtidos` | `surtidos.crear` |
+| PUT | `/api/surtidos/{id}` | `surtidos.editar` |
+| DELETE | `/api/surtidos/{id}` | `surtidos.desactivar` |
+| PUT | `/api/surtidos/{id}/activar` | `surtidos.activar` |
+| GET | `/api/surtidos/disponibles` | `ventas.crear` |
+| POST | `/api/surtidos/{id}/sugerencia` | `ventas.crear` |
+
+```text
+GET /api/surtidos?page=1&size=10&texto=desayuno&estado=activos&sort=nombre&dir=asc
+```
+
+`estado` acepta `activos`, `inactivos` y `todos`. `sort` acepta `surtidoId`, `nombre`, `cantidadItems` y `updatedAt`.
+
+Request de alta o edicion:
+
+```json
+{
+  "nombre": "Desayuno basico",
+  "productoIds": [1, 5, 8]
+}
+```
+
+Se requiere al menos un producto activo. Las relaciones producto-surtido se mantienen con baja logica dentro de la misma transaccion que el surtido.
+
+Request de sugerencia POS:
+
+```json
+{
+  "presupuesto": 10.00,
+  "nombrePrecioId": 1
+}
+```
+
+La sugerencia se calcula en servidor. Solo usa productos, relaciones y precios activos, precio mayor a cero y stock positivo. Nunca supera el stock por producto; si no existe una alternativa dentro del presupuesto, propone el producto mas economico y marca la respuesta como aproximada.
+
 ### Empleados
 
 Un empleado combina datos de `Personas` y `Trabajadores`. Crear un empleado no crea una cuenta de acceso; la administracion de usuarios es un flujo separado.
