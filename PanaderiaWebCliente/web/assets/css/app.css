@@ -280,3 +280,20 @@ body {
     background: rgba(0, 0, 0, 0.06);
     opacity: 1;
 }
+
+/* Estilos para autocompletado de clientes */
+#clienteResultados {
+    max-height: 200px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+}
+#clienteResultados::-webkit-scrollbar {
+    width: 4px;
+}
+#clienteResultados::-webkit-scrollbar-thumb {
+    background: #d1d5db;
+    border-radius: 10px;
+}
+.resultado-cliente {
+    transition: background-color 0.15s ease;
+}

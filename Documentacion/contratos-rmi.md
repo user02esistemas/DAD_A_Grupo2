@@ -106,7 +106,13 @@ registrarCliente
 actualizarCliente
 eliminarCliente
 listarTrabajadores
+listarTrabajadoresPaginado
 buscarTrabajadorPorId
+registrarTrabajador
+actualizarTrabajador
+desactivarTrabajador
+activarTrabajador
+obtenerTrabajadorIdPorUsuarioId
 ```
 
 ### `IVentaService`

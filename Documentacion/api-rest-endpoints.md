@@ -97,8 +97,8 @@ Authorization: Bearer TOKEN
 | PUT | `/api/catalogos/unidades-medida/{id}/activar` | `unidades.activar` |
 | GET | `/api/catalogos/metodos-pago` | Token valido |
 | GET | `/api/catalogos/comprobantes` | Token valido |
-| GET | `/api/catalogos/tipos-documento` | Token valido |
-| GET | `/api/catalogos/cargos` | Token valido |
+| GET | `/api/catalogos/tipos-documento` | `categorias.listar`, `clientes.listar` o `trabajadores.listar` |
+| GET | `/api/catalogos/cargos` | `trabajadores.listar` |
 | GET | `/api/catalogos/nombres-precio` | `precios.listar` |
 
 Catalogos usados directamente por productos:
@@ -340,6 +340,84 @@ Request movimiento manual:
   "descripcion": "Ingreso adicional"
 }
 ```
+
+### Empleados
+
+Un empleado combina datos de `Personas` y `Trabajadores`. Crear un empleado no crea una cuenta de acceso; la administracion de usuarios es un flujo separado.
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/trabajadores` | `trabajadores.listar` |
+| GET | `/api/trabajadores/{id}` | `trabajadores.listar` |
+| POST | `/api/trabajadores` | `trabajadores.crear` |
+| PUT | `/api/trabajadores/{id}` | `trabajadores.editar` |
+| DELETE | `/api/trabajadores/{id}` | `trabajadores.desactivar` |
+| PUT | `/api/trabajadores/{id}/activar` | `trabajadores.activar` |
+
+Listado administrativo paginado:
+
+```text
+GET /api/trabajadores?page=1&size=10&texto=ana&cargoId=2&estado=activos&sort=nombre&dir=asc
+```
+
+Filtros y ordenamiento:
+
+```text
+estado=activos | inactivos | todos
+texto busca nombre, apellido, documento y cargo
+cargoId filtra por cargo
+sort acepta trabajadorId, nombre, apellido, numeroDocumento, cargoNombre, fechaInicio o salario
+```
+
+Request para crear o actualizar:
+
+```json
+{
+  "nombre": "Ana",
+  "apellido": "Paredes",
+  "tipoDocumentoId": 1,
+  "numeroDocumento": "12345678",
+  "email": "ana@example.com",
+  "telefono": "999888777",
+  "direccion": "Av. Central 123",
+  "fechaNacimiento": "1994-05-18",
+  "cargoId": 2,
+  "fechaInicio": "2026-07-16",
+  "fechaFin": null,
+  "salario": 1800.00
+}
+```
+
+`fechaFin`, `email`, `telefono` y `direccion` son opcionales. `fechaNacimiento` es obligatoria y el trabajador debe tener al menos 18 años. Si se registra teléfono, debe tener exactamente 9 dígitos y empezar con `9`. Las fechas usan `yyyy-MM-dd`. La API valida documentos duplicados, longitud de documento definida por catalogo, catalogos activos, salario no negativo y fechas coherentes. La baja es logica sobre `Trabajadores.DeletedAt`; no desactiva la persona ni afecta su historial.
+
+Respuesta principal:
+
+```json
+{
+  "trabajadorId": 7,
+  "personaId": 12,
+  "persona": {
+    "nombre": "Ana",
+    "apellido": "Paredes",
+    "tipoDocumentoNombre": "DNI",
+    "numeroDocumento": "12345678"
+  },
+  "cargoId": 2,
+  "cargoNombre": "Vendedora",
+  "fechaInicio": "2026-07-16T00:00:00.000Z",
+  "salario": 1800.00,
+  "deletedAt": null
+}
+```
+
+Catalogos requeridos por los formularios:
+
+```text
+GET /api/catalogos/tipos-documento
+GET /api/catalogos/cargos
+```
+
+No crear rutas moviles paralelas: el cliente movil debe consumir estos mismos endpoints y enviar el token JWT en todas las solicitudes.
 
 ## Codigos HTTP
 

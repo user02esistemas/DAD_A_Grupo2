@@ -18,4 +18,7 @@ public interface IReporteService extends Remote {
 
     /** Devuelve ventas resumidas dentro de un rango de fechas opcional. */
     List<ReporteVentaDTO> reporteVentas(Date fechaInicio, Date fechaFin) throws RemoteException;
+    
+    List<ReporteVentaDTO> obtenerReporteVentas(String fecha) throws java.rmi.RemoteException;
+    
 }

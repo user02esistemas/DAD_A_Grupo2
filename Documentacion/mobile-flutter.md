@@ -249,6 +249,36 @@ ProductRepository.getStock
 SaleRepository.getProductPrices
 ```
 
+### Employees API Ready
+
+El backend ya expone el modulo de empleados. El siguiente desarrollo movil debe consumir los endpoints compartidos, no crear una API especifica para Flutter:
+
+```text
+GET /api/trabajadores?page=1&size=10&estado=activos
+GET /api/trabajadores/{id}
+POST /api/trabajadores
+PUT /api/trabajadores/{id}
+DELETE /api/trabajadores/{id}
+PUT /api/trabajadores/{id}/activar
+GET /api/catalogos/tipos-documento
+GET /api/catalogos/cargos
+```
+
+Estructura sugerida:
+
+```text
+features/employees/
+├── models/employee.dart
+├── repositories/employee_repository.dart
+├── viewmodels/employee_list_view_model.dart
+├── viewmodels/employee_form_view_model.dart
+└── pages/employee_list_page.dart
+```
+
+La visibilidad del modulo usa `trabajadores.listar`. Las acciones usan `trabajadores.crear`, `trabajadores.editar`, `trabajadores.desactivar` y `trabajadores.activar`. Reutilizar `ApiClient`, `AppFeedback`, `LoadingView` y `EmptyState`; mantener las validaciones de documento, salario y fechas tambien en el formulario, pero siempre mostrar el mensaje que devuelva la API ante un `400`.
+
+El payload, filtros paginados y reglas de baja logica estan documentados en `Documentacion/api-rest-endpoints.md`, seccion **Empleados**.
+
 ## Verificacion
 
 Comandos ejecutados correctamente:

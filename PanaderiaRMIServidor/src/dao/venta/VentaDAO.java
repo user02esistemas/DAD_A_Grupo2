@@ -14,12 +14,16 @@ import java.sql.Types;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import dao.caja.CajaDAO;
+import dto.caja.MovimientoCajaDTO;
 
 /**
- * DAO de ventas con flujo transaccional completo:
- * inserta cabecera, detalles y descuenta stock en una sola transaccion.
+ * DAO de ventas con flujo transaccional completo: inserta cabecera, detalles y
+ * descuenta stock en una sola transaccion.
  */
 public class VentaDAO {
+
+    private final CajaDAO cajaDAO = new CajaDAO();
 
     public VentaDTO registrar(VentaDTO venta) throws SQLException {
         Connection cn = null;
@@ -84,18 +88,55 @@ public class VentaDAO {
                 }
             }
 
+            // ============================================================
+            // 3. Insertar movimiento en caja SOLO si el método de pago afecta caja
+            // ============================================================
+            String sqlAfectaCaja = "SELECT AfectaCaja FROM MetodosPago WHERE MetodoPagoId = ?";
+            boolean afectaCaja = false;
+            try (PreparedStatement ps = cn.prepareStatement(sqlAfectaCaja)) {
+                ps.setInt(1, venta.getMetodoPagoId());
+                try (ResultSet rs = ps.executeQuery()) {
+                    if (rs.next()) {
+                        afectaCaja = rs.getBoolean("AfectaCaja");
+                    }
+                }
+            }
+
+            if (afectaCaja && venta.getSesionCajaId() != null && venta.getSesionCajaId() > 0) {
+                BigDecimal total = calcularTotal(venta.getDetalles());
+                String sqlMovimiento = "INSERT INTO MovimientosCaja "
+                        + "(SesionCajaId, VentaId, MetodoPagoId, UsuarioId, TipoMovimiento, Monto, Descripcion, Fecha, Estado) "
+                        + "VALUES (?, ?, ?, ?, 'VENTA', ?, ?, GETDATE(), 'ACTIVO')";
+                try (PreparedStatement ps = cn.prepareStatement(sqlMovimiento)) {
+                    ps.setInt(1, venta.getSesionCajaId());
+                    ps.setInt(2, ventaId);
+                    ps.setInt(3, venta.getMetodoPagoId());
+                    ps.setInt(4, venta.getUsuarioId());
+                    ps.setBigDecimal(5, total);
+                    ps.setString(6, "Venta #" + ventaId + " - Efectivo");
+                    ps.executeUpdate();
+                }
+            }
+
             cn.commit();
             venta.setVentaId(ventaId);
             return venta;
 
         } catch (SQLException ex) {
             if (cn != null) {
-                try { cn.rollback(); } catch (SQLException ignored) {}
+                try {
+                    cn.rollback();
+                } catch (SQLException ignored) {
+                }
             }
             throw ex;
         } finally {
             if (cn != null) {
-                try { cn.setAutoCommit(true); cn.close(); } catch (SQLException ignored) {}
+                try {
+                    cn.setAutoCommit(true);
+                    cn.close();
+                } catch (SQLException ignored) {
+                }
             }
         }
     }
@@ -121,8 +162,7 @@ public class VentaDAO {
         sql.append("ORDER BY v.Fecha DESC");
 
         List<VentaDTO> lista = new ArrayList<VentaDTO>();
-        try (Connection cn = ConexionBD.obtenerConexion();
-                PreparedStatement ps = cn.prepareStatement(sql.toString())) {
+        try (Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql.toString())) {
             int index = 1;
             if (fechaInicio != null) {
                 ps.setTimestamp(index++, new Timestamp(fechaInicio.getTime()));
@@ -141,8 +181,7 @@ public class VentaDAO {
 
     public VentaDTO buscarPorId(int ventaId) throws SQLException {
         String sql = selectVentaBase() + "WHERE v.VentaId = ? AND v.DeletedAt IS NULL";
-        try (Connection cn = ConexionBD.obtenerConexion();
-                PreparedStatement ps = cn.prepareStatement(sql)) {
+        try (Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, ventaId);
             try (ResultSet rs = ps.executeQuery()) {
                 if (rs.next()) {

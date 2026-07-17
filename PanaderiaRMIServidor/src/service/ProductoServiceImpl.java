@@ -14,7 +14,9 @@ import java.sql.SQLException;
 import java.util.List;
 import rmi.IProductoService;
 
-/** Implementacion remota base de productos, precios, stock y surtidos. */
+/**
+ * Implementacion remota base de productos, precios, stock y surtidos.
+ */
 public class ProductoServiceImpl extends UnicastRemoteObject implements IProductoService {
 
     private static final long serialVersionUID = 1L;
@@ -166,6 +168,18 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
             return surtidoDAO.listar();
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote("Error al listar surtidos.", ex);
+        }
+    }
+
+    /**
+     * Lista productos con sus precios asociados (usa
+     * ProductoDAO.listarConPrecios)
+     */
+    public List<ProductoDTO> listarProductosConPrecios(String texto) throws RemoteException {
+        try {
+            return productoDAO.listarConPrecios(texto);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar productos con precios.", ex);
         }
     }
 }

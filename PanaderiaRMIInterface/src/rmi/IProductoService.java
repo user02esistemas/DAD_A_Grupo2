@@ -56,4 +56,7 @@ public interface IProductoService extends Remote {
 
     /** Lista surtidos activos y sus relaciones principales. */
     List<SurtidoDTO> listarSurtidos() throws RemoteException;
+    
+    /** Lista productos con sus precios asociados. */
+    List<ProductoDTO> listarProductosConPrecios(String texto) throws RemoteException;
 }

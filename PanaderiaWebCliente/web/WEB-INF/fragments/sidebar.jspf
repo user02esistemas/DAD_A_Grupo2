@@ -28,10 +28,10 @@
         <a class="nav-link"
            data-permission="categorias.listar"
            href="<%= request.getContextPath() %>/categorias/index.jsp"
-           title="Categorías">
+           title="Categor&iacute;as">
 
             <i class="bi bi-tags"></i>
-            <span class="sidebar-label">Categorías</span>
+            <span class="sidebar-label">Categor&iacute;as</span>
 
         </a>
         <a class="nav-link"
@@ -89,7 +89,7 @@
             <i class="bi bi-key"></i>
             <span class="sidebar-label">Permisos</span>
         </a>
-        <a class="nav-link" data-permission="trabajadores.listar" href="#" title="Trabajadores">
+        <a class="nav-link" data-permission="trabajadores.listar" href="<%= request.getContextPath()%>/trabajadores/index.jsp" title="Trabajadores">
             <i class="bi bi-person-badge"></i>
             <span class="sidebar-label">Trabajadores</span>
         </a>
