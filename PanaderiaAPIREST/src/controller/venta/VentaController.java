@@ -15,6 +15,7 @@ import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import rmi.RMIServiceLocator;
+import rmi.ValidationException;
 import security.AuthContext;
 import security.PermissionGuard;
 import security.Permisos;
@@ -83,6 +84,8 @@ public class VentaController {
             }
 
             ResponseUtil.error(exchange, 404, "Endpoint de ventas no encontrado.");
+        } catch (ValidationException ex) {
+            ResponseUtil.error(exchange, 400, ex.getMessage());
         } catch (NumberFormatException ex) {
             ResponseUtil.error(exchange, 400, "El id de venta no es valido.");
         } catch (IllegalArgumentException ex) {

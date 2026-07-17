@@ -167,7 +167,9 @@ public class TrabajadorDAO {
         String sql = "SELECT t.TrabajadorId "
                 + "FROM Trabajadores t "
                 + "INNER JOIN Usuarios u ON u.PersonaId = t.PersonaId "
-                + "WHERE u.UsuarioId = ? AND t.DeletedAt IS NULL AND p.DeletedAt IS NULL";
+                + "INNER JOIN Personas p ON p.PersonaId = t.PersonaId "
+                + "WHERE u.UsuarioId = ? AND u.DeletedAt IS NULL "
+                + "AND t.DeletedAt IS NULL AND p.DeletedAt IS NULL";
         try (Connection cn = ConexionBD.obtenerConexion(); PreparedStatement ps = cn.prepareStatement(sql)) {
             ps.setInt(1, usuarioId);
             try (ResultSet rs = ps.executeQuery()) {
@@ -176,7 +178,7 @@ public class TrabajadorDAO {
                 }
             }
         }
-        throw new SQLException("No se encontró un trabajador asociado al usuario ID: " + usuarioId);
+        throw new IllegalArgumentException("El usuario autenticado no tiene un trabajador activo asociado.");
     }
 
     private String selectBase() {

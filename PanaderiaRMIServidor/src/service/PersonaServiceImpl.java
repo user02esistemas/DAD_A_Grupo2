@@ -174,6 +174,8 @@ public class PersonaServiceImpl extends UnicastRemoteObject
             throws RemoteException {
         try {
             return trabajadorDAO.obtenerTrabajadorIdPorUsuarioId(usuarioId);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
         } catch (SQLException ex) {
             throw RemoteExceptionUtil.remote(
                     "Error al obtener el trabajador asociado al usuario.",
