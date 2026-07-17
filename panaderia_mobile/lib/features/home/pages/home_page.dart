@@ -84,6 +84,13 @@ class HomePage extends StatelessWidget {
                 onTap: () => context.go('/clients'),
               ),
               _MenuItem(
+                title: 'Trabajadores',
+                subtitle: 'Administrar equipo y cargos',
+                icon: Icons.badge_outlined,
+                visible: permissions.has('trabajadores.listar'),
+                onTap: () => context.go('/employees'),
+              ),
+              _MenuItem(
                 title: 'Ventas',
                 subtitle: 'Próximo módulo',
                 icon: Icons.point_of_sale_outlined,

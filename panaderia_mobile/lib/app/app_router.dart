@@ -11,6 +11,13 @@ import '../features/clients/pages/client_list_page.dart';
 import '../features/clients/repositories/client_repository.dart';
 import '../features/clients/viewmodels/client_form_view_model.dart';
 import '../features/clients/viewmodels/client_list_view_model.dart';
+import '../features/employees/pages/employee_detail_page.dart';
+import '../features/employees/pages/employee_form_page.dart';
+import '../features/employees/pages/employee_list_page.dart';
+import '../features/employees/repositories/employee_repository.dart';
+import '../features/employees/viewmodels/employee_detail_view_model.dart';
+import '../features/employees/viewmodels/employee_form_view_model.dart';
+import '../features/employees/viewmodels/employee_list_view_model.dart';
 import '../features/home/pages/home_page.dart';
 import '../features/products/pages/product_detail_page.dart';
 import '../features/products/pages/product_form_page.dart';
@@ -129,6 +136,49 @@ GoRouter createRouter(SessionManager sessionManager) {
                 ClientFormViewModel(context.read<ClientRepository>())
                   ..load(clientId: clientId),
             child: ClientFormPage(clientId: clientId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/employees',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) =>
+              EmployeeListViewModel(context.read<EmployeeRepository>())
+                ..initialize(),
+          child: const EmployeeListPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/employees/new',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) =>
+              EmployeeFormViewModel(context.read<EmployeeRepository>())..load(),
+          child: const EmployeeFormPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/employees/:id',
+        builder: (context, state) {
+          final employeeId =
+              int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                EmployeeDetailViewModel(context.read<EmployeeRepository>())
+                  ..load(employeeId),
+            child: EmployeeDetailPage(employeeId: employeeId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/employees/:id/edit',
+        builder: (context, state) {
+          final employeeId =
+              int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                EmployeeFormViewModel(context.read<EmployeeRepository>())
+                  ..load(employeeId: employeeId),
+            child: EmployeeFormPage(employeeId: employeeId),
           );
         },
       ),
