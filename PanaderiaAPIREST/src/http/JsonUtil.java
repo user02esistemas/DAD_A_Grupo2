@@ -37,14 +37,20 @@ public final class JsonUtil {
         if (colonIndex < 0) {
             return null;
         }
-        int startQuote = json.indexOf('"', colonIndex + 1);
-        if (startQuote < 0) {
+        int valueStart = colonIndex + 1;
+        while (valueStart < json.length() && Character.isWhitespace(json.charAt(valueStart))) {
+            valueStart++;
+        }
+        if (json.startsWith("null", valueStart)) {
+            return null;
+        }
+        if (valueStart >= json.length() || json.charAt(valueStart) != '"') {
             return null;
         }
 
         StringBuilder result = new StringBuilder();
         boolean escape = false;
-        for (int i = startQuote + 1; i < json.length(); i++) {
+        for (int i = valueStart + 1; i < json.length(); i++) {
             char c = json.charAt(i);
             if (escape) {
                 result.append(c);

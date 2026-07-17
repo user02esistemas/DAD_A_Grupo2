@@ -2,6 +2,7 @@ package service;
 
 import dao.persona.ClienteDAO;
 import dao.persona.TrabajadorDAO;
+import dto.common.PageDTO;
 import dto.persona.ClienteDTO;
 import dto.persona.TrabajadorDTO;
 import java.rmi.RemoteException;
@@ -9,6 +10,7 @@ import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
 import java.util.List;
 import rmi.IPersonaService;
+import rmi.ValidationException;
 
 /**
  * Implementación base de personas para que el servidor publique el contrato
@@ -105,6 +107,16 @@ public class PersonaServiceImpl extends UnicastRemoteObject
     }
 
     @Override
+    public PageDTO listarTrabajadoresPaginado(String texto, Integer cargoId, String estado,
+            int page, int size, String sort, String dir) throws RemoteException {
+        try {
+            return trabajadorDAO.listarPaginado(texto, cargoId, estado, page, size, sort, dir);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al listar trabajadores.", ex);
+        }
+    }
+
+    @Override
     public TrabajadorDTO buscarTrabajadorPorId(int trabajadorId)
             throws RemoteException {
         try {
@@ -114,6 +126,46 @@ public class PersonaServiceImpl extends UnicastRemoteObject
                     "Error al buscar trabajador.",
                     ex
             );
+        }
+    }
+
+    @Override
+    public TrabajadorDTO registrarTrabajador(TrabajadorDTO trabajador) throws RemoteException {
+        try {
+            return trabajadorDAO.registrar(trabajador);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al registrar trabajador.", ex);
+        }
+    }
+
+    @Override
+    public TrabajadorDTO actualizarTrabajador(TrabajadorDTO trabajador) throws RemoteException {
+        try {
+            return trabajadorDAO.actualizar(trabajador);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al actualizar trabajador.", ex);
+        }
+    }
+
+    @Override
+    public boolean desactivarTrabajador(int trabajadorId) throws RemoteException {
+        try {
+            return trabajadorDAO.desactivar(trabajadorId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al desactivar trabajador.", ex);
+        }
+    }
+
+    @Override
+    public boolean activarTrabajador(int trabajadorId) throws RemoteException {
+        try {
+            return trabajadorDAO.activar(trabajadorId);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al activar trabajador.", ex);
         }
     }
 
