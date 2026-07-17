@@ -10,6 +10,7 @@ import http.UploadUtil;
 import java.io.IOException;
 import java.math.BigDecimal;
 import rmi.RMIServiceLocator;
+import rmi.ValidationException;
 import security.AuthContext;
 import security.PermissionGuard;
 import security.Permisos;
@@ -30,16 +31,24 @@ public class ProductoController {
             String method = exchange.getRequestMethod();
 
             if ("GET".equalsIgnoreCase(method) && "/api/productos".equals(path)) {
-                if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_LISTAR) == null) {
-                    return;
-                }
-
                 String texto = RequestUtil.queryParam(exchange, "texto");
                 String conPrecios = RequestUtil.queryParam(exchange, "conPrecios");
 
-                // Si conPrecios=true, devolver productos con sus precios
                 if ("true".equalsIgnoreCase(conPrecios)) {
+                    AuthContext auth = PermissionGuard.requireAuth(exchange);
+                    if (auth == null) {
+                        return;
+                    }
+                    if (!auth.tienePermiso(Permisos.PRODUCTOS_LISTAR)
+                            && !auth.tienePermiso(Permisos.PRECIOS_LISTAR)) {
+                        ResponseUtil.error(exchange, 403, "No tiene permiso para listar productos con precios.");
+                        return;
+                    }
                     ResponseUtil.ok(exchange, locator.productoService().listarProductosConPrecios(texto));
+                    return;
+                }
+
+                if (PermissionGuard.requirePermission(exchange, Permisos.PRODUCTOS_LISTAR) == null) {
                     return;
                 }
 
@@ -103,6 +112,8 @@ public class ProductoController {
             }
 
             ResponseUtil.error(exchange, 404, "Endpoint de productos no encontrado.");
+        } catch (ValidationException ex) {
+            ResponseUtil.error(exchange, 400, ex.getMessage());
         } catch (NumberFormatException ex) {
             ResponseUtil.error(exchange, 400, "El id de producto no es valido.");
         } catch (IllegalArgumentException ex) {
@@ -324,8 +335,8 @@ public class ProductoController {
         if (precioValor == null) {
             throw new IllegalArgumentException("El precio es obligatorio.");
         }
-        if (precioValor.compareTo(BigDecimal.ZERO) < 0) {
-            throw new IllegalArgumentException("El precio no puede ser negativo.");
+        if (precioValor.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor a cero.");
         }
 
         PrecioDTO dto = new PrecioDTO();

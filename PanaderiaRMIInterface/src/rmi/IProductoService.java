@@ -4,6 +4,7 @@ import dto.common.PageDTO;
 import dto.producto.PrecioDTO;
 import dto.producto.ProductoDTO;
 import dto.producto.SurtidoDTO;
+import dto.producto.SurtidoSugerenciaDTO;
 import java.rmi.Remote;
 import java.rmi.RemoteException;
 import java.util.List;
@@ -56,6 +57,20 @@ public interface IProductoService extends Remote {
 
     /** Lista surtidos activos y sus relaciones principales. */
     List<SurtidoDTO> listarSurtidos() throws RemoteException;
+
+    PageDTO listarSurtidosPaginado(String texto, String estado, int page, int size, String sort, String dir) throws RemoteException;
+
+    SurtidoDTO buscarSurtidoPorId(int surtidoId) throws RemoteException;
+
+    SurtidoDTO registrarSurtido(SurtidoDTO surtido) throws RemoteException;
+
+    SurtidoDTO actualizarSurtido(SurtidoDTO surtido) throws RemoteException;
+
+    boolean desactivarSurtido(int surtidoId) throws RemoteException;
+
+    boolean activarSurtido(int surtidoId) throws RemoteException;
+
+    SurtidoSugerenciaDTO sugerirSurtido(int surtidoId, java.math.BigDecimal presupuesto, int nombrePrecioId) throws RemoteException;
     
     /** Lista productos con sus precios asociados. */
     List<ProductoDTO> listarProductosConPrecios(String texto) throws RemoteException;

@@ -97,8 +97,8 @@ Authorization: Bearer TOKEN
 | PUT | `/api/catalogos/unidades-medida/{id}/activar` | `unidades.activar` |
 | GET | `/api/catalogos/metodos-pago` | Token valido |
 | GET | `/api/catalogos/comprobantes` | Token valido |
-| GET | `/api/catalogos/tipos-documento` | Token valido |
-| GET | `/api/catalogos/cargos` | Token valido |
+| GET | `/api/catalogos/tipos-documento` | `categorias.listar`, `clientes.listar` o `trabajadores.listar` |
+| GET | `/api/catalogos/cargos` | `trabajadores.listar` |
 | GET | `/api/catalogos/nombres-precio` | `precios.listar` |
 
 Catalogos usados directamente por productos:
@@ -270,6 +270,10 @@ Request para crear o actualizar precio:
 }
 ```
 
+El importe debe ser mayor a cero. Solo puede existir un precio activo de cada tipo (`nombreId`) por producto. Aplicar `actualizacion_precios.sql` antes de desplegar para crear el indice unico filtrado que garantiza esta regla tambien en base de datos.
+
+La gestion web dedicada esta en `/precios/index.jsp`. Reutiliza los mismos endpoints anidados, por lo que no existe una API separada para precios.
+
 Request para actualizar stock:
 
 ```json
@@ -340,6 +344,128 @@ Request movimiento manual:
   "descripcion": "Ingreso adicional"
 }
 ```
+
+### Surtidos
+
+Un surtido agrupa productos activos para administracion y sugerencias rapidas en POS. La cantidad de items se calcula en servidor a partir de los productos distintos enviados.
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/surtidos` | `surtidos.listar` |
+| GET | `/api/surtidos/{id}` | `surtidos.listar` |
+| GET | `/api/surtidos/productos-disponibles` | `surtidos.listar` |
+| POST | `/api/surtidos` | `surtidos.crear` |
+| PUT | `/api/surtidos/{id}` | `surtidos.editar` |
+| DELETE | `/api/surtidos/{id}` | `surtidos.desactivar` |
+| PUT | `/api/surtidos/{id}/activar` | `surtidos.activar` |
+| GET | `/api/surtidos/disponibles` | `ventas.crear` |
+| POST | `/api/surtidos/{id}/sugerencia` | `ventas.crear` |
+
+```text
+GET /api/surtidos?page=1&size=10&texto=desayuno&estado=activos&sort=nombre&dir=asc
+```
+
+`estado` acepta `activos`, `inactivos` y `todos`. `sort` acepta `surtidoId`, `nombre`, `cantidadItems` y `updatedAt`.
+
+Request de alta o edicion:
+
+```json
+{
+  "nombre": "Desayuno basico",
+  "productoIds": [1, 5, 8]
+}
+```
+
+Se requiere al menos un producto activo. Las relaciones producto-surtido se mantienen con baja logica dentro de la misma transaccion que el surtido.
+
+Request de sugerencia POS:
+
+```json
+{
+  "presupuesto": 10.00,
+  "nombrePrecioId": 1
+}
+```
+
+La sugerencia se calcula en servidor. Solo usa productos, relaciones y precios activos, precio mayor a cero y stock positivo. Nunca supera el stock por producto; si no existe una alternativa dentro del presupuesto, propone el producto mas economico y marca la respuesta como aproximada.
+
+### Empleados
+
+Un empleado combina datos de `Personas` y `Trabajadores`. Crear un empleado no crea una cuenta de acceso; la administracion de usuarios es un flujo separado.
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/trabajadores` | `trabajadores.listar` |
+| GET | `/api/trabajadores/{id}` | `trabajadores.listar` |
+| POST | `/api/trabajadores` | `trabajadores.crear` |
+| PUT | `/api/trabajadores/{id}` | `trabajadores.editar` |
+| DELETE | `/api/trabajadores/{id}` | `trabajadores.desactivar` |
+| PUT | `/api/trabajadores/{id}/activar` | `trabajadores.activar` |
+
+Listado administrativo paginado:
+
+```text
+GET /api/trabajadores?page=1&size=10&texto=ana&cargoId=2&estado=activos&sort=nombre&dir=asc
+```
+
+Filtros y ordenamiento:
+
+```text
+estado=activos | inactivos | todos
+texto busca nombre, apellido, documento y cargo
+cargoId filtra por cargo
+sort acepta trabajadorId, nombre, apellido, numeroDocumento, cargoNombre, fechaInicio o salario
+```
+
+Request para crear o actualizar:
+
+```json
+{
+  "nombre": "Ana",
+  "apellido": "Paredes",
+  "tipoDocumentoId": 1,
+  "numeroDocumento": "12345678",
+  "email": "ana@example.com",
+  "telefono": "999888777",
+  "direccion": "Av. Central 123",
+  "fechaNacimiento": "1994-05-18",
+  "cargoId": 2,
+  "fechaInicio": "2026-07-16",
+  "fechaFin": null,
+  "salario": 1800.00
+}
+```
+
+`fechaFin`, `email`, `telefono` y `direccion` son opcionales. `fechaNacimiento` es obligatoria y el trabajador debe tener al menos 18 años. Si se registra teléfono, debe tener exactamente 9 dígitos y empezar con `9`. Las fechas usan `yyyy-MM-dd`. La API valida documentos duplicados, longitud de documento definida por catalogo, catalogos activos, salario no negativo y fechas coherentes. La baja es logica sobre `Trabajadores.DeletedAt`; no desactiva la persona ni afecta su historial.
+
+Respuesta principal:
+
+```json
+{
+  "trabajadorId": 7,
+  "personaId": 12,
+  "persona": {
+    "nombre": "Ana",
+    "apellido": "Paredes",
+    "tipoDocumentoNombre": "DNI",
+    "numeroDocumento": "12345678"
+  },
+  "cargoId": 2,
+  "cargoNombre": "Vendedora",
+  "fechaInicio": "2026-07-16T00:00:00.000Z",
+  "salario": 1800.00,
+  "deletedAt": null
+}
+```
+
+Catalogos requeridos por los formularios:
+
+```text
+GET /api/catalogos/tipos-documento
+GET /api/catalogos/cargos
+```
+
+No crear rutas moviles paralelas: el cliente movil debe consumir estos mismos endpoints y enviar el token JWT en todas las solicitudes.
 
 ## Codigos HTTP
 

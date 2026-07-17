@@ -349,8 +349,8 @@ public class CatalogoController {
             if ("GET".equalsIgnoreCase(method)
                     && "/api/catalogos/tipos-documento".equals(path)) {
 
-                if (PermissionGuard.requirePermission(exchange,
-                        Permisos.CATEGORIAS_LISTAR) == null) {
+                if (!requireAnyPermission(exchange, Permisos.CATEGORIAS_LISTAR,
+                        Permisos.CLIENTES_LISTAR, Permisos.TRABAJADORES_LISTAR)) {
                     return;
                 }
 
@@ -369,7 +369,7 @@ public class CatalogoController {
                     && "/api/catalogos/cargos".equals(path)) {
 
                 if (PermissionGuard.requirePermission(exchange,
-                        Permisos.CATEGORIAS_LISTAR) == null) {
+                        Permisos.TRABAJADORES_LISTAR) == null) {
                     return;
                 }
 
@@ -471,6 +471,20 @@ public class CatalogoController {
             value = value.substring(0, value.length() - suffix.length());
         }
         return Integer.parseInt(value);
+    }
+
+    private boolean requireAnyPermission(HttpExchange exchange, String... permisos) throws IOException {
+        AuthContext auth = PermissionGuard.requireAuth(exchange);
+        if (auth == null) {
+            return false;
+        }
+        for (String permiso : permisos) {
+            if (auth.tienePermiso(permiso)) {
+                return true;
+            }
+        }
+        ResponseUtil.error(exchange, 403, "No tiene permiso para esta acción.");
+        return false;
     }
 
     private Integer queryInteger(HttpExchange exchange, String name) {

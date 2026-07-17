@@ -43,6 +43,10 @@ const sessionIdDisplay = document.getElementById('sessionIdDisplay');
 const cashClosedAlert = document.getElementById('cashClosedAlert');
 const listaPreciosSelect = document.getElementById('listaPreciosSelect');
 const precioInfo = document.getElementById('precioInfo');
+const surtidoSelect = document.getElementById('surtidoSelect');
+const surtidoBudgetInput = document.getElementById('surtidoBudgetInput');
+const suggestBundleButton = document.getElementById('suggestBundleButton');
+const bundleSuggestionPanel = document.getElementById('bundleSuggestionPanel');
 
 // Elementos del modal para vuelto
 const divVueltoConfirmacion = document.getElementById('divVueltoConfirmacion');
@@ -58,10 +62,12 @@ let timeoutCliente = null;
 let tiposPrecio = [];
 let listaPrecioSeleccionada = null;
 let nombrePrecioSeleccionado = '';
+let sugerenciaSurtido = null;
 
 // ================== INICIALIZACIÓN ==================
 document.addEventListener('DOMContentLoaded', async () => {
     await cargarCatalogos();
+    await cargarSurtidos();
     await verificarSesionCaja();
     await buscarProductos('');
 
@@ -142,6 +148,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     // Evento para calcular vuelto
     inputPagoCon.addEventListener('input', calcularVuelto);
+    suggestBundleButton.addEventListener('click', solicitarSugerenciaSurtido);
 });
 
 // ================== 1. CATÁLOGOS ==================
@@ -697,4 +704,72 @@ async function registrarVenta() {
         btnRegistrarVenta.disabled = false;
         btnRegistrarVenta.innerHTML = '<i class="bi bi-cash-coin"></i> Registrar Venta';
     }
+}
+
+function escapeHtml(value) {
+    return String(value ?? '')
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#039;');
+}
+
+async function cargarSurtidos() {
+    try {
+        const surtidos = await apiGet('/api/surtidos/disponibles');
+        surtidoSelect.innerHTML = '<option value="">Seleccione un surtido...</option>' + (surtidos || []).map((surtido) => `<option value="${surtido.surtidoId}">${escapeHtml(surtido.nombre)} (${surtido.cantidadItems} items)</option>`).join('');
+    } catch (error) {
+        surtidoSelect.innerHTML = '<option value="">No se pudieron cargar surtidos</option>';
+    }
+}
+
+async function solicitarSugerenciaSurtido() {
+    const surtidoId = Number(surtidoSelect.value);
+    const presupuesto = Number(surtidoBudgetInput.value);
+    if (!surtidoId || !listaPrecioSeleccionada || !Number.isFinite(presupuesto) || presupuesto <= 0) {
+        toastWarning('Seleccione un surtido, una lista de precios y un presupuesto mayor a cero.');
+        return;
+    }
+    suggestBundleButton.disabled = true;
+    try {
+        sugerenciaSurtido = await apiPost(`/api/surtidos/${surtidoId}/sugerencia`, { presupuesto, nombrePrecioId: listaPrecioSeleccionada });
+        renderizarSugerenciaSurtido();
+    } catch (error) {
+        bundleSuggestionPanel.classList.add('hidden');
+        toastError(error.message || 'No se pudo generar el surtido.');
+    } finally {
+        suggestBundleButton.disabled = false;
+    }
+}
+
+function renderizarSugerenciaSurtido() {
+    const suggestion = sugerenciaSurtido;
+    if (!suggestion) return;
+    const items = suggestion.productos || [];
+    bundleSuggestionPanel.innerHTML = `<div class="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><p class="font-semibold text-gray-900">${escapeHtml(suggestion.surtido?.nombre || 'Surtido sugerido')}</p><p class="mt-1 text-sm ${suggestion.cumplePresupuesto ? 'text-emerald-700' : 'text-amber-700'}">${escapeHtml(suggestion.mensaje || '')}</p></div><div class="text-left sm:text-right"><p class="font-mono font-bold text-amber-700">S/ ${Number(suggestion.total || 0).toFixed(2)}</p><p class="text-xs text-gray-500">Presupuesto: S/ ${Number(suggestion.presupuesto || 0).toFixed(2)}</p></div></div><div class="mt-3 divide-y divide-amber-100 border-y border-amber-100">${items.map((item) => `<div class="flex items-center justify-between gap-3 py-2 text-sm"><span class="min-w-0 truncate text-gray-800">${escapeHtml(item.productoNombre)} <span class="text-gray-500">x${item.cantidad}</span></span><span class="font-mono text-gray-700">S/ ${Number(item.subtotal || 0).toFixed(2)}</span></div>`).join('')}</div><div class="mt-3 flex justify-end"><button id="addBundleSuggestionButton" type="button" class="inline-flex h-9 items-center gap-2 rounded-md bg-gray-900 px-3 text-sm font-semibold text-white transition hover:bg-gray-800"><i class="bi bi-cart-plus"></i> Agregar al carrito</button></div>`;
+    bundleSuggestionPanel.classList.remove('hidden');
+    document.getElementById('addBundleSuggestionButton').addEventListener('click', agregarSugerenciaAlCarrito);
+}
+
+function agregarSugerenciaAlCarrito() {
+    if (!sugerenciaSurtido) return;
+    let agregados = 0;
+    for (const item of sugerenciaSurtido.productos || []) {
+        const existente = carrito.find((line) => line.productoId === item.productoId);
+        const cantidadActual = existente ? existente.cantidad : 0;
+        const cantidadAgregar = Math.max(0, Math.min(Number(item.cantidad || 0), Number(item.stock || 0) - cantidadActual));
+        if (!cantidadAgregar) continue;
+        if (existente) {
+            existente.cantidad += cantidadAgregar;
+            existente.precioUnitario = Number(item.precioUnitario);
+        } else {
+            carrito.push({ productoId: item.productoId, nombre: item.productoNombre, precioUnitario: Number(item.precioUnitario), cantidad: cantidadAgregar, stock: Number(item.stock || 0) });
+        }
+        agregados += cantidadAgregar;
+    }
+    if (!agregados) { toastWarning('No se pudo agregar el surtido porque no hay stock disponible.'); return; }
+    renderizarCarrito();
+    bundleSuggestionPanel.classList.add('hidden');
+    toastSuccess(`Se agregaron ${agregados} item${agregados === 1 ? '' : 's'} al carrito.`);
 }

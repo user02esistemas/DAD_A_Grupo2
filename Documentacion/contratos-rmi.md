@@ -80,6 +80,13 @@ actualizarStock
 listarPreciosPorProducto
 guardarPrecio
 listarSurtidos
+listarSurtidosPaginado
+buscarSurtidoPorId
+registrarSurtido
+actualizarSurtido
+desactivarSurtido
+activarSurtido
+sugerirSurtido
 ```
 
 ### `ISeguridadService`
@@ -106,7 +113,13 @@ registrarCliente
 actualizarCliente
 eliminarCliente
 listarTrabajadores
+listarTrabajadoresPaginado
 buscarTrabajadorPorId
+registrarTrabajador
+actualizarTrabajador
+desactivarTrabajador
+activarTrabajador
+obtenerTrabajadorIdPorUsuarioId
 ```
 
 ### `IVentaService`

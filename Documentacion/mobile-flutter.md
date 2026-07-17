@@ -63,6 +63,11 @@ lib/
     │   └── viewmodels/
     ├── home/
     │   └── pages/
+    ├── cash/
+    │   ├── models/
+    │   ├── pages/
+    │   ├── repositories/
+    │   └── viewmodels/
     └── products/
         ├── models/
         ├── pages/
@@ -248,6 +253,74 @@ ProductRepository.getById
 ProductRepository.getStock
 SaleRepository.getProductPrices
 ```
+
+### Employees API Ready
+
+El backend ya expone el modulo de empleados. El siguiente desarrollo movil debe consumir los endpoints compartidos, no crear una API especifica para Flutter:
+
+```text
+GET /api/trabajadores?page=1&size=10&estado=activos
+GET /api/trabajadores/{id}
+POST /api/trabajadores
+PUT /api/trabajadores/{id}
+DELETE /api/trabajadores/{id}
+PUT /api/trabajadores/{id}/activar
+GET /api/catalogos/tipos-documento
+GET /api/catalogos/cargos
+```
+
+Estructura sugerida:
+
+```text
+features/employees/
+├── models/employee.dart
+├── repositories/employee_repository.dart
+├── viewmodels/employee_list_view_model.dart
+├── viewmodels/employee_form_view_model.dart
+└── pages/employee_list_page.dart
+```
+
+La visibilidad del modulo usa `trabajadores.listar`. Las acciones usan `trabajadores.crear`, `trabajadores.editar`, `trabajadores.desactivar` y `trabajadores.activar`. Reutilizar `ApiClient`, `AppFeedback`, `LoadingView` y `EmptyState`; mantener las validaciones de documento, salario y fechas tambien en el formulario, pero siempre mostrar el mensaje que devuelva la API ante un `400`.
+
+El payload, filtros paginados y reglas de baja logica estan documentados en `Documentacion/api-rest-endpoints.md`, seccion **Empleados**.
+
+### Surtidos API Ready
+
+El cliente movil puede reutilizar el contrato de surtidos sin conectarse a RMI ni SQL Server:
+
+```text
+GET /api/surtidos?page=1&size=10&estado=activos
+GET /api/surtidos/{id}
+GET /api/surtidos/disponibles
+POST /api/surtidos/{id}/sugerencia
+```
+
+La sugerencia requiere `presupuesto` y `nombrePrecioId`, y devuelve productos con cantidad, stock, precio unitario y subtotal. Para ventas moviles se agregan esos resultados al carrito local y se registra la venta normal mediante `POST /api/ventas`.
+
+### Caja Movil
+
+La app incluye un modulo compacto en `/cash`, pensado para el inicio y cierre de turno desde movil. No incluye historial ni movimientos manuales para mantener la vista enfocada.
+
+Funciones incluidas:
+
+```text
+Consultar caja abierta y resumen del turno
+Abrir caja con saldo inicial y observacion opcional
+Cerrar caja con efectivo contado y observacion opcional
+Enviar la sesion abierta a ventas rapidas realizadas despues de abrir caja
+```
+
+Endpoints consumidos:
+
+```text
+GET /api/caja/cajas
+GET /api/caja/cajas/{id}/sesion-abierta
+POST /api/caja/sesiones
+GET /api/caja/sesiones/{id}/resumen
+PUT /api/caja/sesiones/{id}/cerrar
+```
+
+La entrada de menu se muestra con cualquiera de `caja.abrir`, `caja.cerrar` o `caja.reportes.listar`. Abrir y cerrar siguen protegidos por la API con sus permisos especificos.
 
 ## Verificacion
 

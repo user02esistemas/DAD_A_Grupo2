@@ -28,10 +28,10 @@
         <a class="nav-link"
            data-permission="categorias.listar"
            href="<%= request.getContextPath() %>/categorias/index.jsp"
-           title="Categorías">
+           title="Categor&iacute;as">
 
             <i class="bi bi-tags"></i>
-            <span class="sidebar-label">Categorías</span>
+            <span class="sidebar-label">Categor&iacute;as</span>
 
         </a>
         <a class="nav-link"
@@ -43,11 +43,11 @@
             <span class="sidebar-label">Unidades</span>
 
         </a>
-        <a class="nav-link" data-permission="precios.listar" href="#" title="Precios">
+        <!--a class="nav-link" data-permission="precios.listar" href="<%= request.getContextPath()%>/precios/index.jsp" title="Precios por producto">
             <i class="bi bi-cash-coin"></i>
             <span class="sidebar-label">Precios</span>
-        </a>
-        <a class="nav-link" data-permission="surtidos.listar" href="#" title="Surtidos">
+        </a-->
+        <a class="nav-link" data-permission="surtidos.listar" href="<%= request.getContextPath()%>/surtidos/index.jsp" title="Surtidos">
             <i class="bi bi-grid-3x3-gap"></i>
             <span class="sidebar-label">Surtidos</span>
         </a>
@@ -89,7 +89,7 @@
             <i class="bi bi-key"></i>
             <span class="sidebar-label">Permisos</span>
         </a>
-        <a class="nav-link" data-permission="trabajadores.listar" href="#" title="Trabajadores">
+        <a class="nav-link" data-permission="trabajadores.listar" href="<%= request.getContextPath()%>/trabajadores/index.jsp" title="Trabajadores">
             <i class="bi bi-person-badge"></i>
             <span class="sidebar-label">Trabajadores</span>
         </a>
