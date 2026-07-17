@@ -9,6 +9,7 @@ import security.PermissionGuard;
 import security.Permisos;
 
 public class ReporteController {
+
     private final RMIServiceLocator locator;
 
     public ReporteController(RMIServiceLocator locator) {
@@ -16,26 +17,28 @@ public class ReporteController {
     }
 
     public void handle(HttpExchange exchange, String path) throws IOException {
-        if (!"GET".equalsIgnoreCase(exchange.getRequestMethod())) {
-            ResponseUtil.error(exchange, 405, "Método no permitido.");
-            return;
-        }
-
-        // Proteger el acceso
-        if (PermissionGuard.requirePermission(exchange, Permisos.CAJA_REPORTES_LISTAR) == null) {
-            return;
-        }
-
         try {
-            if ("/api/reportes/ventas".equals(path)) {
-                // Aquí podrías capturar parámetros de fecha si los necesitas
+            if (!PermissionGuard.check(exchange, Permisos.CAJA_REPORTES_LISTAR)) return;
+
+            if ("GET".equals(exchange.getRequestMethod()) && "/api/reportes/ventas".equals(path)) {
                 String fecha = RequestUtil.queryParam(exchange, "fecha");
                 ResponseUtil.ok(exchange, locator.reporteService().obtenerReporteVentas(fecha));
+
+            } else if ("GET".equals(exchange.getRequestMethod()) && "/api/reportes/ventas/rango".equals(path)) {
+                String inicio = RequestUtil.queryParam(exchange, "fechaInicio");
+                String fin    = RequestUtil.queryParam(exchange, "fechaFin");
+                ResponseUtil.ok(exchange, locator.reporteService().reporteVentasPorRango(inicio, fin));
+
+            } else if ("GET".equals(exchange.getRequestMethod()) && "/api/reportes/dashboard".equals(path)) {
+                ResponseUtil.ok(exchange, locator.reporteService().obtenerDashboard());
+
             } else {
-                ResponseUtil.error(exchange, 404, "Endpoint de reporte no encontrado.");
+                // CORRECCIÓN: Se usa el código 404 explícito
+                ResponseUtil.error(exchange, 404, "Recurso no encontrado");
             }
-        } catch (Exception ex) {
-            ResponseUtil.error(exchange, 500, "Error en reporte: " + ex.getMessage());
+        } catch (Exception e) {
+            // CORRECCIÓN: Se agrega el código 500 para errores de servidor
+            ResponseUtil.error(exchange, 500, "Error en reportes: " + e.getMessage());
         }
     }
 }

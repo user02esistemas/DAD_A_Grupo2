@@ -10,6 +10,14 @@ import java.io.IOException;
  */
 public final class PermissionGuard {
 
+    public static boolean check(HttpExchange exchange, String permiso) throws IOException {
+    // Reutilizamos la lógica que ya tienes en requirePermission
+    AuthContext auth = requirePermission(exchange, permiso);
+    
+    // Si auth es distinto de null, significa que está autenticado y tiene permiso
+    return auth != null;
+    }   
+
     private PermissionGuard() {
     }
 
