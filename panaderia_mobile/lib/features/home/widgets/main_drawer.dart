@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/permissions/permission_service.dart';
+import '../../../core/session/cash_session_store.dart';
 import '../../../core/session/session_manager.dart';
 
 class MainDrawer extends StatelessWidget {
@@ -40,6 +41,15 @@ class MainDrawer extends StatelessWidget {
         icon: Icons.badge_outlined,
         route: '/employees',
         visible: permissions.has('trabajadores.listar'),
+      ),
+      _DrawerItem(
+        title: 'Caja',
+        icon: Icons.account_balance_wallet_outlined,
+        route: '/cash',
+        visible:
+            permissions.has('caja.abrir') ||
+            permissions.has('caja.cerrar') ||
+            permissions.has('caja.reportes.listar'),
       ),
       _DrawerItem(
         title: 'Ventas',
@@ -122,6 +132,7 @@ class MainDrawer extends StatelessWidget {
                 ),
                 onTap: () async {
                   Navigator.of(context).pop();
+                  context.read<CashSessionStore>().clear();
                   await sessionManager.logout();
                   if (context.mounted) context.go('/login');
                 },

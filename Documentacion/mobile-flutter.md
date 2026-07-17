@@ -63,6 +63,11 @@ lib/
     │   └── viewmodels/
     ├── home/
     │   └── pages/
+    ├── cash/
+    │   ├── models/
+    │   ├── pages/
+    │   ├── repositories/
+    │   └── viewmodels/
     └── products/
         ├── models/
         ├── pages/
@@ -291,6 +296,31 @@ POST /api/surtidos/{id}/sugerencia
 ```
 
 La sugerencia requiere `presupuesto` y `nombrePrecioId`, y devuelve productos con cantidad, stock, precio unitario y subtotal. Para ventas moviles se agregan esos resultados al carrito local y se registra la venta normal mediante `POST /api/ventas`.
+
+### Caja Movil
+
+La app incluye un modulo compacto en `/cash`, pensado para el inicio y cierre de turno desde movil. No incluye historial ni movimientos manuales para mantener la vista enfocada.
+
+Funciones incluidas:
+
+```text
+Consultar caja abierta y resumen del turno
+Abrir caja con saldo inicial y observacion opcional
+Cerrar caja con efectivo contado y observacion opcional
+Enviar la sesion abierta a ventas rapidas realizadas despues de abrir caja
+```
+
+Endpoints consumidos:
+
+```text
+GET /api/caja/cajas
+GET /api/caja/cajas/{id}/sesion-abierta
+POST /api/caja/sesiones
+GET /api/caja/sesiones/{id}/resumen
+PUT /api/caja/sesiones/{id}/cerrar
+```
+
+La entrada de menu se muestra con cualquiera de `caja.abrir`, `caja.cerrar` o `caja.reportes.listar`. Abrir y cerrar siguen protegidos por la API con sus permisos especificos.
 
 ## Verificacion
 

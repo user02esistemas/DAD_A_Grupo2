@@ -11,6 +11,10 @@ import '../features/clients/pages/client_list_page.dart';
 import '../features/clients/repositories/client_repository.dart';
 import '../features/clients/viewmodels/client_form_view_model.dart';
 import '../features/clients/viewmodels/client_list_view_model.dart';
+import '../features/cash/pages/cash_page.dart';
+import '../features/cash/repositories/cash_repository.dart';
+import '../features/cash/viewmodels/cash_view_model.dart';
+import '../core/session/cash_session_store.dart';
 import '../features/employees/pages/employee_detail_page.dart';
 import '../features/employees/pages/employee_form_page.dart';
 import '../features/employees/pages/employee_list_page.dart';
@@ -57,6 +61,16 @@ GoRouter createRouter(SessionManager sessionManager) {
         ),
       ),
       GoRoute(path: '/home', builder: (context, state) => const HomePage()),
+      GoRoute(
+        path: '/cash',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) => CashViewModel(
+            context.read<CashRepository>(),
+            context.read<CashSessionStore>(),
+          )..loadStatus(),
+          child: const CashPage(),
+        ),
+      ),
       GoRoute(
         path: '/products',
         builder: (context, state) => ChangeNotifierProvider(

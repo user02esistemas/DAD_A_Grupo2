@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../core/widgets/app_button.dart';
 import '../../../core/widgets/empty_state.dart';
 import '../../../core/widgets/loading_view.dart';
+import '../../../core/session/cash_session_store.dart';
 import '../../products/models/product.dart';
 import '../../products/viewmodels/product_list_view_model.dart';
 import '../models/payment_method.dart';
@@ -139,7 +140,10 @@ class _QuickSalePageState extends State<QuickSalePage> {
     }
 
     final viewModel = context.read<QuickSaleViewModel>();
-    final sale = await viewModel.submit(trabajadorId: trabajadorId);
+    final sale = await viewModel.submit(
+      trabajadorId: trabajadorId,
+      sesionCajaId: context.read<CashSessionStore>().sessionId,
+    );
 
     if (!mounted) return;
 
