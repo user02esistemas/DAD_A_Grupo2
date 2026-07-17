@@ -270,6 +270,10 @@ Request para crear o actualizar precio:
 }
 ```
 
+El importe debe ser mayor a cero. Solo puede existir un precio activo de cada tipo (`nombreId`) por producto. Aplicar `actualizacion_precios.sql` antes de desplegar para crear el indice unico filtrado que garantiza esta regla tambien en base de datos.
+
+La gestion web dedicada esta en `/precios/index.jsp`. Reutiliza los mismos endpoints anidados, por lo que no existe una API separada para precios.
+
 Request para actualizar stock:
 
 ```json

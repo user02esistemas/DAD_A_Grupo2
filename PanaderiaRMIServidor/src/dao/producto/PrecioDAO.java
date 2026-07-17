@@ -2,6 +2,7 @@ package dao.producto;
 
 import config.ConexionBD;
 import dto.producto.PrecioDTO;
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -40,6 +41,8 @@ public class PrecioDAO {
     }
 
     public PrecioDTO guardar(PrecioDTO precio) throws SQLException {
+        validarPrecio(precio);
+        validarTipoNoDuplicado(precio);
         if (precio.getPrecioId() > 0) {
             return actualizar(precio) ? buscarPorId(precio.getPrecioId()) : null;
         }
@@ -116,5 +119,31 @@ public class PrecioDAO {
         }
 
         return null;
+    }
+
+    private void validarPrecio(PrecioDTO precio) {
+        if (precio == null || precio.getProductoId() <= 0 || precio.getNombreId() <= 0) {
+            throw new IllegalArgumentException("El producto y el tipo de precio son obligatorios.");
+        }
+        if (precio.getPrecio() == null || precio.getPrecio().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("El precio debe ser mayor a cero.");
+        }
+    }
+
+    private void validarTipoNoDuplicado(PrecioDTO precio) throws SQLException {
+        String sql = "SELECT COUNT(*) FROM Precios "
+                + "WHERE ProductoId = ? AND NombreId = ? AND DeletedAt IS NULL AND PrecioId <> ?";
+        try (Connection cn = ConexionBD.obtenerConexion();
+                PreparedStatement ps = cn.prepareStatement(sql)) {
+            ps.setInt(1, precio.getProductoId());
+            ps.setInt(2, precio.getNombreId());
+            ps.setInt(3, precio.getPrecioId());
+            try (ResultSet rs = ps.executeQuery()) {
+                rs.next();
+                if (rs.getInt(1) > 0) {
+                    throw new IllegalArgumentException("Ya existe un precio activo con ese tipo para el producto.");
+                }
+            }
+        }
     }
 }

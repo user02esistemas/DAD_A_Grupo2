@@ -13,6 +13,7 @@ import java.rmi.server.UnicastRemoteObject;
 import java.sql.SQLException;
 import java.util.List;
 import rmi.IProductoService;
+import rmi.ValidationException;
 
 /**
  * Implementacion remota base de productos, precios, stock y surtidos.
@@ -150,7 +151,12 @@ public class ProductoServiceImpl extends UnicastRemoteObject implements IProduct
     public PrecioDTO guardarPrecio(PrecioDTO precio) throws RemoteException {
         try {
             return precioDAO.guardar(precio);
+        } catch (IllegalArgumentException ex) {
+            throw new ValidationException(ex.getMessage());
         } catch (SQLException ex) {
+            if (ex.getErrorCode() == 2601 || ex.getErrorCode() == 2627) {
+                throw new ValidationException("Ya existe un precio activo con ese tipo para el producto.");
+            }
             throw RemoteExceptionUtil.remote("Error al guardar precio del producto.", ex);
         }
     }

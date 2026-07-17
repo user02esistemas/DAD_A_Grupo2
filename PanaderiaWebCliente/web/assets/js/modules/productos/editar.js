@@ -2,6 +2,7 @@ import { API_BASE_URL } from '../../core/config.js';
 import { apiDelete, apiGet, apiPost, apiPut, ApiError } from '../../core/api.js';
 import { setupImageInput } from '../../core/image-input.js';
 import { setupProductPrices } from '../../core/product-prices.js';
+import { confirmAction } from '../../core/confirm-dialog.js';
 import { toastSuccess, toastError } from '../../core/toast.js';
 
 let imageInput;
@@ -31,7 +32,13 @@ document.addEventListener('DOMContentLoaded', async () => {
         containerId: 'priceRows',
         addButtonId: 'addPriceButton',
         priceTypes: nombresPrecio,
-        onError: toastError
+        onError: toastError,
+        onRemove: (price) => price.precioId ? confirmAction({
+            title: 'Quitar precio',
+            message: 'Al guardar el producto, este precio quedará inactivo y se conservará en el historial.',
+            confirmLabel: 'Quitar',
+            variant: 'danger'
+        }) : true
     });
     await cargarProducto(productoId);
 
