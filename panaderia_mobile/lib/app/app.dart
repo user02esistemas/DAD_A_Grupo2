@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../core/permissions/permission_service.dart';
 import '../core/session/session_manager.dart';
 import '../features/auth/repositories/auth_repository.dart';
+import '../features/clients/repositories/client_repository.dart';
 import '../features/products/repositories/product_repository.dart';
 import '../features/sales/repositories/sale_repository.dart';
 import 'app_router.dart';
@@ -14,12 +15,14 @@ class PanaderiaApp extends StatelessWidget {
     super.key,
     required this.sessionManager,
     required this.authRepository,
+    required this.clientRepository,
     required this.productRepository,
     required this.saleRepository,
   });
 
   final SessionManager sessionManager;
   final AuthRepository authRepository;
+  final ClientRepository clientRepository;
   final ProductRepository productRepository;
   final SaleRepository saleRepository;
 
@@ -30,8 +33,11 @@ class PanaderiaApp extends StatelessWidget {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider<SessionManager>.value(value: sessionManager),
-        Provider<PermissionService>(create: (_) => PermissionService(sessionManager)),
+        Provider<PermissionService>(
+          create: (_) => PermissionService(sessionManager),
+        ),
         Provider<AuthRepository>.value(value: authRepository),
+        Provider<ClientRepository>.value(value: clientRepository),
         Provider<ProductRepository>.value(value: productRepository),
         Provider<SaleRepository>.value(value: saleRepository),
       ],

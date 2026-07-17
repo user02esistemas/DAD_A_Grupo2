@@ -39,21 +39,33 @@ class HomePage extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Bienvenido, ${session?.user.nombreUsuario ?? 'usuario'}', style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w900)),
+                  Text(
+                    'Bienvenido, ${session?.user.nombreUsuario ?? 'usuario'}',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
                   const SizedBox(height: 8),
                   Text(session?.user.nombreCompleto ?? 'Sesión activa'),
                   const SizedBox(height: 12),
                   Wrap(
                     spacing: 8,
                     runSpacing: 8,
-                    children: (session?.roles ?? []).map((role) => Chip(label: Text(role.nombre))).toList(),
+                    children: (session?.roles ?? [])
+                        .map((role) => Chip(label: Text(role.nombre)))
+                        .toList(),
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 20),
-          Text('Módulos disponibles', style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900)),
+          Text(
+            'Módulos disponibles',
+            style: Theme.of(
+              context,
+            ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w900),
+          ),
           const SizedBox(height: 12),
           _MenuGrid(
             items: [
@@ -66,16 +78,18 @@ class HomePage extends StatelessWidget {
               ),
               _MenuItem(
                 title: 'Clientes',
-                subtitle: 'Próximo módulo',
+                subtitle: 'Consultar y registrar clientes',
                 icon: Icons.people_outline,
                 visible: permissions.has('clientes.listar'),
-                onTap: null,
+                onTap: () => context.go('/clients'),
               ),
               _MenuItem(
                 title: 'Ventas',
                 subtitle: 'Próximo módulo',
                 icon: Icons.point_of_sale_outlined,
-                visible: permissions.has('ventas.crear') || permissions.has('ventas.listar'),
+                visible:
+                    permissions.has('ventas.crear') ||
+                    permissions.has('ventas.listar'),
                 onTap: null,
               ),
               _MenuItem(
@@ -132,11 +146,21 @@ class _MenuGrid extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(item.icon, size: 32, color: Theme.of(context).colorScheme.primary),
+                  Icon(
+                    item.icon,
+                    size: 32,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const Spacer(),
-                  Text(item.title, style: const TextStyle(fontWeight: FontWeight.w900)),
+                  Text(
+                    item.title,
+                    style: const TextStyle(fontWeight: FontWeight.w900),
+                  ),
                   const SizedBox(height: 4),
-                  Text(item.subtitle, style: Theme.of(context).textTheme.bodySmall),
+                  Text(
+                    item.subtitle,
+                    style: Theme.of(context).textTheme.bodySmall,
+                  ),
                 ],
               ),
             ),
@@ -148,7 +172,13 @@ class _MenuGrid extends StatelessWidget {
 }
 
 class _MenuItem {
-  const _MenuItem({required this.title, required this.subtitle, required this.icon, required this.visible, required this.onTap});
+  const _MenuItem({
+    required this.title,
+    required this.subtitle,
+    required this.icon,
+    required this.visible,
+    required this.onTap,
+  });
 
   final String title;
   final String subtitle;

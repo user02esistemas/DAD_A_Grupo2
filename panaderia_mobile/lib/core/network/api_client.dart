@@ -9,11 +9,16 @@ import '../storage/session_storage.dart';
 import 'api_exception.dart';
 
 class ApiClient {
-  ApiClient({required SessionStorage sessionStorage, http.Client? httpClient})
-      : _sessionStorage = sessionStorage,
-        _httpClient = httpClient ?? http.Client();
+  ApiClient({
+    required SessionStorage sessionStorage,
+    FutureOr<void> Function()? onUnauthorized,
+    http.Client? httpClient,
+  }) : _sessionStorage = sessionStorage,
+       _onUnauthorized = onUnauthorized,
+       _httpClient = httpClient ?? http.Client();
 
   final SessionStorage _sessionStorage;
+  final FutureOr<void> Function()? _onUnauthorized;
   final http.Client _httpClient;
   static const _timeout = Duration(seconds: 12);
 
@@ -39,42 +44,68 @@ class ApiClient {
     final headers = <String, String>{
       HttpHeaders.acceptHeader: 'application/json',
       HttpHeaders.contentTypeHeader: 'application/json',
-      if (token != null && token.isNotEmpty) HttpHeaders.authorizationHeader: 'Bearer $token',
+      if (token != null && token.isNotEmpty)
+        HttpHeaders.authorizationHeader: 'Bearer $token',
     };
 
     try {
       final response = switch (method) {
         'GET' => await _httpClient.get(uri, headers: headers).timeout(_timeout),
-        'POST' => await _httpClient.post(uri, headers: headers, body: jsonEncode(body ?? {})).timeout(_timeout),
-        'PUT' => await _httpClient.put(uri, headers: headers, body: jsonEncode(body ?? {})).timeout(_timeout),
-        'DELETE' => await _httpClient.delete(uri, headers: headers).timeout(_timeout),
+        'POST' =>
+          await _httpClient
+              .post(uri, headers: headers, body: jsonEncode(body ?? {}))
+              .timeout(_timeout),
+        'PUT' =>
+          await _httpClient
+              .put(uri, headers: headers, body: jsonEncode(body ?? {}))
+              .timeout(_timeout),
+        'DELETE' =>
+          await _httpClient.delete(uri, headers: headers).timeout(_timeout),
         _ => throw ApiException('Metodo HTTP no soportado: $method'),
       };
 
-      return _handleResponse(response);
+      return await _handleResponse(response);
     } on SocketException {
       throw const ApiException('No se pudo conectar con la API REST.');
     } on TimeoutException {
-      throw const ApiException('La API no respondio a tiempo. Verifica la URL, la red o el puerto 8082.');
+      throw const ApiException(
+        'La API no respondio a tiempo. Verifica la URL, la red o el puerto 8082.',
+      );
     } on FormatException {
       throw const ApiException('La API devolvio una respuesta no valida.');
     }
   }
 
-  dynamic _handleResponse(http.Response response) {
-    final decoded = response.body.isEmpty ? null : jsonDecode(utf8.decode(response.bodyBytes));
-    final success = decoded is Map<String, dynamic> ? decoded['success'] == true : false;
-    final message = decoded is Map<String, dynamic> ? decoded['message']?.toString() : null;
+  Future<dynamic> _handleResponse(http.Response response) async {
+    final decoded = response.body.isEmpty
+        ? null
+        : jsonDecode(utf8.decode(response.bodyBytes));
+    final success = decoded is Map<String, dynamic>
+        ? decoded['success'] == true
+        : false;
+    final message = decoded is Map<String, dynamic>
+        ? decoded['message']?.toString()
+        : null;
     final data = decoded is Map<String, dynamic> ? decoded['data'] : null;
 
     if (response.statusCode == 401) {
-      throw ApiException(message ?? 'Sesion expirada. Inicia sesion nuevamente.', statusCode: 401);
+      await _onUnauthorized?.call();
+      throw ApiException(
+        message ?? 'Sesion expirada. Inicia sesion nuevamente.',
+        statusCode: 401,
+      );
     }
     if (response.statusCode == 403) {
-      throw ApiException(message ?? 'No tienes permiso para esta accion.', statusCode: 403);
+      throw ApiException(
+        message ?? 'No tienes permiso para esta accion.',
+        statusCode: 403,
+      );
     }
     if (response.statusCode < 200 || response.statusCode >= 300 || !success) {
-      throw ApiException(message ?? 'Error de API.', statusCode: response.statusCode);
+      throw ApiException(
+        message ?? 'Error de API.',
+        statusCode: response.statusCode,
+      );
     }
 
     return data;
