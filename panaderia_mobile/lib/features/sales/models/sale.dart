@@ -8,7 +8,7 @@ class Sale {
     this.fecha,
     this.clienteId,
     this.clienteNombre,
-    required this.trabajadorId,
+    this.trabajadorId = 0,
     this.trabajadorNombre,
     required this.metodoPagoId,
     this.metodoPagoNombre,
@@ -43,7 +43,9 @@ class Sale {
     final detallesJson = json['detalles'];
     return Sale(
       ventaId: (json['ventaId'] as num?)?.toInt() ?? 0,
-      fecha: json['fecha'] != null ? DateTime.tryParse(json['fecha'].toString()) : null,
+      fecha: json['fecha'] != null
+          ? DateTime.tryParse(json['fecha'].toString())
+          : null,
       clienteId: (json['clienteId'] as num?)?.toInt(),
       clienteNombre: json['clienteNombre']?.toString(),
       trabajadorId: (json['trabajadorId'] as num?)?.toInt() ?? 0,
@@ -58,18 +60,20 @@ class Sale {
       cajaNombre: json['cajaNombre']?.toString(),
       estado: json['estado']?.toString(),
       detalles: detallesJson is List
-          ? detallesJson.whereType<Map<String, dynamic>>().map(SaleDetail.fromJson).toList()
+          ? detallesJson
+                .whereType<Map<String, dynamic>>()
+                .map(SaleDetail.fromJson)
+                .toList()
           : const <SaleDetail>[],
     );
   }
 
   // Para el registro de venta rápida (POST /api/ventas)
   Map<String, dynamic> toJson() => {
-        'clienteId': clienteId,
-        'trabajadorId': trabajadorId,
-        'metodoPagoId': metodoPagoId,
-        'comprobanteId': comprobanteId,
-        'sesionCajaId': sesionCajaId,
-        'detalles': detalles.map((detalle) => detalle.toJson()).toList(),
-      };
+    'clienteId': clienteId,
+    'metodoPagoId': metodoPagoId,
+    'comprobanteId': comprobanteId,
+    'sesionCajaId': sesionCajaId,
+    'detalles': detalles.map((detalle) => detalle.toJson()).toList(),
+  };
 }

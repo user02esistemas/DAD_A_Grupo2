@@ -42,8 +42,12 @@ class QuickSaleViewModel extends ChangeNotifier {
     try {
       _paymentMethods = await _repository.getPaymentMethods();
       _voucherTypes = await _repository.getVoucherTypes();
-      if (_paymentMethods.isNotEmpty) _selectedPaymentMethod = _paymentMethods.first;
-      if (_voucherTypes.isNotEmpty) _selectedVoucherType = _voucherTypes.first;
+      if (_paymentMethods.isNotEmpty) {
+        _selectedPaymentMethod = _paymentMethods.first;
+      }
+      if (_voucherTypes.isNotEmpty) {
+        _selectedVoucherType = _voucherTypes.first;
+      }
     } on ApiException catch (error) {
       _error = error.message;
     } catch (_) {
@@ -65,7 +69,9 @@ class QuickSaleViewModel extends ChangeNotifier {
   }
 
   void addProduct(Product product, int cantidad, double precioUnitario) {
-    final index = _cart.indexWhere((item) => item.productoId == product.productoId);
+    final index = _cart.indexWhere(
+      (item) => item.productoId == product.productoId,
+    );
     if (index != -1) {
       final existing = _cart[index];
       _cart[index] = SaleDetail(
@@ -77,14 +83,16 @@ class QuickSaleViewModel extends ChangeNotifier {
         subtotal: (existing.cantidad + cantidad) * precioUnitario,
       );
     } else {
-      _cart.add(SaleDetail(
-        ventaId: 0,
-        productoId: product.productoId,
-        productoNombre: product.nombre,
-        cantidad: cantidad,
-        precioUnitario: precioUnitario,
-        subtotal: cantidad * precioUnitario,
-      ));
+      _cart.add(
+        SaleDetail(
+          ventaId: 0,
+          productoId: product.productoId,
+          productoNombre: product.nombre,
+          cantidad: cantidad,
+          precioUnitario: precioUnitario,
+          subtotal: cantidad * precioUnitario,
+        ),
+      );
     }
     notifyListeners();
   }
@@ -94,16 +102,48 @@ class QuickSaleViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
+  void incrementProduct(int productoId) {
+    final index = _cart.indexWhere((item) => item.productoId == productoId);
+    if (index == -1) return;
+
+    final item = _cart[index];
+    _cart[index] = SaleDetail(
+      ventaId: item.ventaId,
+      productoId: item.productoId,
+      productoNombre: item.productoNombre,
+      cantidad: item.cantidad + 1,
+      precioUnitario: item.precioUnitario,
+      subtotal: (item.cantidad + 1) * item.precioUnitario,
+    );
+    notifyListeners();
+  }
+
+  void decrementProduct(int productoId) {
+    final index = _cart.indexWhere((item) => item.productoId == productoId);
+    if (index == -1) return;
+
+    final item = _cart[index];
+    if (item.cantidad == 1) {
+      _cart.removeAt(index);
+    } else {
+      _cart[index] = SaleDetail(
+        ventaId: item.ventaId,
+        productoId: item.productoId,
+        productoNombre: item.productoNombre,
+        cantidad: item.cantidad - 1,
+        precioUnitario: item.precioUnitario,
+        subtotal: (item.cantidad - 1) * item.precioUnitario,
+      );
+    }
+    notifyListeners();
+  }
+
   void clearCart() {
     _cart.clear();
     notifyListeners();
   }
 
-  Future<Sale?> submit({
-    int? clienteId,
-    required int trabajadorId,
-    int? sesionCajaId,
-  }) async {
+  Future<Sale?> submit({int? clienteId, int? sesionCajaId}) async {
     if (_cart.isEmpty) {
       _error = 'Agrega al menos un producto antes de registrar la venta.';
       notifyListeners();
@@ -128,7 +168,6 @@ class QuickSaleViewModel extends ChangeNotifier {
       final sale = Sale(
         ventaId: 0,
         clienteId: clienteId,
-        trabajadorId: trabajadorId,
         metodoPagoId: _selectedPaymentMethod!.metodoPagoId,
         comprobanteId: _selectedVoucherType!.comprobanteId,
         sesionCajaId: sesionCajaId,
