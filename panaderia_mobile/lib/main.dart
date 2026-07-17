@@ -7,6 +7,7 @@ import 'core/storage/session_storage.dart';
 import 'features/auth/repositories/auth_repository.dart';
 import 'features/clients/repositories/client_repository.dart';
 import 'features/cash/repositories/cash_repository.dart';
+import 'features/dashboard/repositories/dashboard_repository.dart';
 import 'features/employees/repositories/employee_repository.dart';
 import 'features/products/repositories/product_repository.dart';
 import 'features/sales/repositories/sale_repository.dart';
@@ -28,6 +29,7 @@ Future<void> main() async {
   );
   final clientRepository = ClientRepository(apiClient: apiClient);
   final cashRepository = CashRepository(apiClient: apiClient);
+  final dashboardRepository = DashboardRepository(apiClient: apiClient);
   final employeeRepository = EmployeeRepository(apiClient: apiClient);
   final productRepository = ProductRepository(apiClient: apiClient);
   final saleRepository = SaleRepository(apiClient: apiClient);
@@ -38,6 +40,7 @@ Future<void> main() async {
       authRepository: authRepository,
       clientRepository: clientRepository,
       cashRepository: cashRepository,
+      dashboardRepository: dashboardRepository,
       employeeRepository: employeeRepository,
       productRepository: productRepository,
       saleRepository: saleRepository,

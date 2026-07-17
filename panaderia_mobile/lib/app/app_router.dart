@@ -15,6 +15,10 @@ import '../features/cash/pages/cash_page.dart';
 import '../features/cash/repositories/cash_repository.dart';
 import '../features/cash/viewmodels/cash_view_model.dart';
 import '../core/session/cash_session_store.dart';
+import '../core/permissions/permission_service.dart';
+import '../features/dashboard/pages/dashboard_page.dart';
+import '../features/dashboard/repositories/dashboard_repository.dart';
+import '../features/dashboard/viewmodels/dashboard_view_model.dart';
 import '../features/employees/pages/employee_detail_page.dart';
 import '../features/employees/pages/employee_form_page.dart';
 import '../features/employees/pages/employee_list_page.dart';
@@ -22,7 +26,6 @@ import '../features/employees/repositories/employee_repository.dart';
 import '../features/employees/viewmodels/employee_detail_view_model.dart';
 import '../features/employees/viewmodels/employee_form_view_model.dart';
 import '../features/employees/viewmodels/employee_list_view_model.dart';
-import '../features/home/pages/home_page.dart';
 import '../features/products/pages/product_detail_page.dart';
 import '../features/products/pages/product_form_page.dart';
 import '../features/products/pages/product_list_page.dart';
@@ -60,7 +63,16 @@ GoRouter createRouter(SessionManager sessionManager) {
           child: const LoginPage(),
         ),
       ),
-      GoRoute(path: '/home', builder: (context, state) => const HomePage()),
+      GoRoute(
+        path: '/home',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) => DashboardViewModel(
+            context.read<DashboardRepository>(),
+            canLoad: context.read<PermissionService>().has('reportes.listar'),
+          )..load(),
+          child: const DashboardPage(),
+        ),
+      ),
       GoRoute(
         path: '/cash',
         builder: (context, state) => ChangeNotifierProvider(

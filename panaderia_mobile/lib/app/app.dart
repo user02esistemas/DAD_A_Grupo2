@@ -7,6 +7,7 @@ import '../core/session/session_manager.dart';
 import '../features/auth/repositories/auth_repository.dart';
 import '../features/clients/repositories/client_repository.dart';
 import '../features/cash/repositories/cash_repository.dart';
+import '../features/dashboard/repositories/dashboard_repository.dart';
 import '../features/employees/repositories/employee_repository.dart';
 import '../features/products/repositories/product_repository.dart';
 import '../features/sales/repositories/sale_repository.dart';
@@ -20,6 +21,7 @@ class PanaderiaApp extends StatelessWidget {
     required this.authRepository,
     required this.clientRepository,
     required this.cashRepository,
+    required this.dashboardRepository,
     required this.employeeRepository,
     required this.productRepository,
     required this.saleRepository,
@@ -29,6 +31,7 @@ class PanaderiaApp extends StatelessWidget {
   final AuthRepository authRepository;
   final ClientRepository clientRepository;
   final CashRepository cashRepository;
+  final DashboardRepository dashboardRepository;
   final EmployeeRepository employeeRepository;
   final ProductRepository productRepository;
   final SaleRepository saleRepository;
@@ -49,6 +52,7 @@ class PanaderiaApp extends StatelessWidget {
         Provider<AuthRepository>.value(value: authRepository),
         Provider<ClientRepository>.value(value: clientRepository),
         Provider<CashRepository>.value(value: cashRepository),
+        Provider<DashboardRepository>.value(value: dashboardRepository),
         Provider<EmployeeRepository>.value(value: employeeRepository),
         Provider<ProductRepository>.value(value: productRepository),
         Provider<SaleRepository>.value(value: saleRepository),
