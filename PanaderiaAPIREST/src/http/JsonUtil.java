@@ -6,8 +6,10 @@ import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.text.SimpleDateFormat;
 import java.util.Collection;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.TimeZone;
 
@@ -82,6 +84,51 @@ public final class JsonUtil {
         return new BigDecimal(value);
     }
 
+    /** Obtiene un arreglo JSON de enteros; devuelve null cuando el campo no existe. */
+    public static List<Integer> getIntegerArrayField(String json, String fieldName) {
+        if (json == null || fieldName == null) {
+            return null;
+        }
+        String key = "\"" + fieldName + "\"";
+        int keyIndex = json.indexOf(key);
+        if (keyIndex < 0) {
+            return null;
+        }
+        int colonIndex = json.indexOf(':', keyIndex + key.length());
+        if (colonIndex < 0) {
+            throw new IllegalArgumentException("El arreglo " + fieldName + " no es válido.");
+        }
+        int start = colonIndex + 1;
+        while (start < json.length() && Character.isWhitespace(json.charAt(start))) {
+            start++;
+        }
+        if (start >= json.length() || json.charAt(start) != '[') {
+            throw new IllegalArgumentException("El campo " + fieldName + " debe ser un arreglo de enteros.");
+        }
+        int end = json.indexOf(']', start + 1);
+        if (end < 0) {
+            throw new IllegalArgumentException("El arreglo " + fieldName + " no está cerrado.");
+        }
+        String values = json.substring(start + 1, end).trim();
+        List<Integer> result = new ArrayList<Integer>();
+        if (values.length() == 0) {
+            return result;
+        }
+        String[] parts = values.split(",");
+        for (String part : parts) {
+            try {
+                int value = Integer.parseInt(part.trim());
+                if (value <= 0) {
+                    throw new NumberFormatException();
+                }
+                result.add(Integer.valueOf(value));
+            } catch (NumberFormatException ex) {
+                throw new IllegalArgumentException("El campo " + fieldName + " debe contener identificadores válidos.");
+            }
+        }
+        return result;
+    }
+
     private static String getRawField(String json, String fieldName) {
         if (json == null || fieldName == null) {
             return null;
@@ -151,7 +198,7 @@ public final class JsonUtil {
                 continue;
             }
             String property = propertyName(method.getName());
-            if (property == null || "class".equals(property)) {
+            if (property == null || "class".equals(property) || "passwordHash".equals(property)) {
                 continue;
             }
             try {

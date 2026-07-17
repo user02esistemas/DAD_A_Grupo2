@@ -10,6 +10,7 @@ import controller.health.HealthController;
 import controller.producto.ProductoController;
 import controller.producto.SurtidoController;
 import controller.reporte.ReporteController; // Asegúrate de que este paquete exista
+import controller.seguridad.SeguridadController;
 import controller.venta.VentaController;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -31,6 +32,7 @@ public class ApiServer {
     private final VentaController ventaController = new VentaController(locator);
     private final ClienteController clienteController = new ClienteController(locator);
     private final TrabajadorController trabajadorController = new TrabajadorController(locator);
+    private final SeguridadController seguridadController = new SeguridadController(locator);
     public void start() throws IOException {
         validarConfiguracion();
         HttpServer server = HttpServer.create(new InetSocketAddress(ApiConfig.API_PORT), 0);
@@ -79,11 +81,15 @@ public class ApiServer {
                 clienteController.handle(exchange, path);
             } else if (path.startsWith("/api/trabajadores")) {
                 trabajadorController.handle(exchange, path);
+            } else if (path.startsWith("/api/usuarios") || path.startsWith("/api/roles")
+                    || path.startsWith("/api/permisos")) {
+                seguridadController.handle(exchange, path);
             } else {
                 ResponseUtil.error(exchange, 404, "Endpoint no encontrado.");
             }
         } catch (Exception ex) {
-            ResponseUtil.error(exchange, 500, "Error interno de API: " + ex.getMessage());
+            System.err.println("Error interno de API: " + ex.getMessage());
+            ResponseUtil.error(exchange, 500, "Error interno de API.");
         }
     }
 }

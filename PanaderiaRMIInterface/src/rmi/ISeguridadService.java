@@ -1,5 +1,6 @@
 package rmi;
 
+import dto.common.PageDTO;
 import dto.seguridad.LoginDTO;
 import dto.seguridad.PermisoDTO;
 import dto.seguridad.RolDTO;
@@ -32,4 +33,38 @@ public interface ISeguridadService extends Remote {
 
     /** Lista roles disponibles para administracion. */
     List<RolDTO> listarRoles() throws RemoteException;
+
+    PageDTO listarUsuariosPaginado(String texto, String estado, int page, int size, String sort, String dir)
+            throws RemoteException;
+
+    UsuarioDTO buscarUsuarioPorId(int usuarioId) throws RemoteException;
+
+    UsuarioDTO registrarUsuario(UsuarioDTO usuario) throws RemoteException;
+
+    UsuarioDTO actualizarUsuario(UsuarioDTO usuario) throws RemoteException;
+
+    boolean desactivarUsuario(int usuarioId) throws RemoteException;
+
+    boolean activarUsuario(int usuarioId) throws RemoteException;
+
+    PageDTO listarRolesPaginado(String texto, String estado, int page, int size, String sort, String dir)
+            throws RemoteException;
+
+    RolDTO buscarRolPorId(int rolId) throws RemoteException;
+
+    RolDTO registrarRol(RolDTO rol) throws RemoteException;
+
+    RolDTO actualizarRol(RolDTO rol) throws RemoteException;
+
+    boolean desactivarRol(int rolId) throws RemoteException;
+
+    boolean activarRol(int rolId) throws RemoteException;
+
+    List<PermisoDTO> listarPermisosPorRol(int rolId) throws RemoteException;
+
+    PageDTO listarPermisosPaginado(String texto, String estado, int page, int size, String sort, String dir)
+            throws RemoteException;
+
+    PageDTO listarPersonasDisponibles(String tipo, String texto, int page, int size, String sort, String dir)
+            throws RemoteException;
 }

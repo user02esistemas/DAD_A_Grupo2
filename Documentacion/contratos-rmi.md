@@ -100,6 +100,21 @@ listarPermisosPorUsuario
 listarRolesPorUsuario
 listarUsuarios
 listarRoles
+listarUsuariosPaginado
+buscarUsuarioPorId
+registrarUsuario
+actualizarUsuario
+desactivarUsuario
+activarUsuario
+listarRolesPaginado
+buscarRolPorId
+registrarRol
+actualizarRol
+desactivarRol
+activarRol
+listarPermisosPorRol
+listarPermisosPaginado
+listarPersonasDisponibles
 ```
 
 ### `IPersonaService`
@@ -139,7 +154,9 @@ Reportes e indicadores:
 
 ```text
 obtenerDashboard
-reporteVentas
+obtenerReporteVentas(fecha opcional yyyy-MM-dd)
+reporteVentasPorRango(fechaInicio, fechaFin yyyy-MM-dd)
+reporteVentas(Date fechaInicio, Date fechaFin) [compatibilidad]
 ```
 
 ## Servicios Publicados Por RMI

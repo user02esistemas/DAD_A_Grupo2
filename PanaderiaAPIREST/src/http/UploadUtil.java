@@ -20,6 +20,14 @@ public final class UploadUtil {
     }
 
     public static String guardarImagenProducto(int productoId, String dataUrl) throws IOException {
+        return guardarImagen("productos", productoId, dataUrl);
+    }
+
+    public static String guardarImagenUsuario(int usuarioId, String dataUrl) throws IOException {
+        return guardarImagen("usuarios", usuarioId, dataUrl);
+    }
+
+    private static String guardarImagen(String tipo, int id, String dataUrl) throws IOException {
         if (dataUrl == null || !dataUrl.startsWith("data:image/")) {
             throw new IllegalArgumentException("Debe enviar una imagen valida.");
         }
@@ -41,11 +49,11 @@ public final class UploadUtil {
             throw new IllegalArgumentException("La imagen debe tener un tamano maximo de 2 MB.");
         }
 
-        Path directory = ROOT.resolve("productos");
+        Path directory = ROOT.resolve(tipo);
         Files.createDirectories(directory);
-        String filename = productoId + "-" + UUID.randomUUID().toString() + extension;
+        String filename = id + "-" + UUID.randomUUID().toString() + extension;
         Files.write(directory.resolve(filename), bytes, StandardOpenOption.CREATE_NEW);
-        return "/uploads/productos/" + filename;
+        return "/uploads/" + tipo + "/" + filename;
     }
 
     public static void eliminarImagenLocal(String foto) throws IOException {

@@ -314,6 +314,42 @@ Notas para consumo movil:
 | POST | `/api/caja/movimientos` | `caja.movimientos.crear` |
 | PUT | `/api/caja/movimientos/{id}/anular` | `caja.cerrar` |
 
+### Reportes
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/reportes/ventas?fecha=yyyy-MM-dd` | `reportes.listar` |
+| GET | `/api/reportes/ventas/rango?fechaInicio=yyyy-MM-dd&fechaFin=yyyy-MM-dd` | `reportes.listar` |
+| GET | `/api/reportes/dashboard` | `reportes.listar` |
+
+`fecha` es opcional en el reporte diario y, si no se indica, se consulta el día actual. En el reporte por rango ambas fechas son obligatorias y la fecha de inicio no puede ser posterior a la fecha final.
+
+El dashboard resume ventas del día y de los últimos siete días, ticket promedio, productos activos y con bajo stock, tendencia diaria, productos y trabajadores destacados, y las ocho ventas más recientes.
+
+### Administración
+
+| Metodo | Endpoint | Permiso |
+|---|---|---|
+| GET | `/api/usuarios?page&size&texto&estado&sort&dir` | `usuarios.listar` |
+| GET | `/api/usuarios/{id}` | `usuarios.listar` |
+| GET | `/api/usuarios/personas-disponibles?tipo&texto&page&size` | `usuarios.crear` |
+| POST | `/api/usuarios` | `usuarios.crear` |
+| PUT | `/api/usuarios/{id}` | `usuarios.editar` |
+| POST, DELETE | `/api/usuarios/{id}/imagen` | `usuarios.editar` |
+| DELETE | `/api/usuarios/{id}` | `usuarios.eliminar` |
+| PUT | `/api/usuarios/{id}/activar` | `usuarios.eliminar` |
+| GET | `/api/roles?page&size&texto&estado&sort&dir` | `roles.listar` |
+| GET | `/api/roles/{id}` | `roles.listar` |
+| POST | `/api/roles` | `roles.crear` |
+| PUT | `/api/roles/{id}` | `roles.editar` |
+| DELETE | `/api/roles/{id}` | `roles.eliminar` |
+| PUT | `/api/roles/{id}/activar` | `roles.activar` |
+| GET | `/api/permisos?page&size&texto&estado&sort&dir` | `permisos.listar` |
+
+Los usuarios se crean sobre una persona activa disponible y requieren al menos un rol. Las contraseñas tienen un mínimo de ocho caracteres y solo se actualizan cuando se envían. Los roles requieren al menos un permiso activo. Los permisos son catálogos de solo lectura: la API no expone operaciones de creación, edición, activación ni eliminación para ellos.
+
+La respuesta de usuarios está limitada a los datos necesarios para administración y no incluye hashes de contraseña.
+
 Request apertura:
 
 ```json
