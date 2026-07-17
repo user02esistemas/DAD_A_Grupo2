@@ -6,10 +6,21 @@ import '../core/session/session_manager.dart';
 import '../features/auth/pages/login_page.dart';
 import '../features/auth/repositories/auth_repository.dart';
 import '../features/auth/viewmodels/login_view_model.dart';
+import '../features/clients/pages/client_form_page.dart';
+import '../features/clients/pages/client_list_page.dart';
+import '../features/clients/repositories/client_repository.dart';
+import '../features/clients/viewmodels/client_form_view_model.dart';
+import '../features/clients/viewmodels/client_list_view_model.dart';
 import '../features/home/pages/home_page.dart';
+import '../features/products/pages/product_detail_page.dart';
+import '../features/products/pages/product_form_page.dart';
 import '../features/products/pages/product_list_page.dart';
+import '../features/products/pages/product_stock_page.dart';
 import '../features/products/repositories/product_repository.dart';
+import '../features/products/viewmodels/product_detail_view_model.dart';
+import '../features/products/viewmodels/product_form_view_model.dart';
 import '../features/products/viewmodels/product_list_view_model.dart';
+import '../features/products/viewmodels/product_stock_view_model.dart';
 import '../features/sales/pages/quick_sale_page.dart';
 import '../features/sales/pages/sale_detail_page.dart';
 import '../features/sales/pages/sale_history_page.dart';
@@ -38,21 +49,94 @@ GoRouter createRouter(SessionManager sessionManager) {
           child: const LoginPage(),
         ),
       ),
-      GoRoute(
-        path: '/home',
-        builder: (context, state) => const HomePage(),
-      ),
+      GoRoute(path: '/home', builder: (context, state) => const HomePage()),
       GoRoute(
         path: '/products',
         builder: (context, state) => ChangeNotifierProvider(
-          create: (context) => ProductListViewModel(context.read<ProductRepository>())..loadProducts(),
+          create: (context) =>
+              ProductListViewModel(context.read<ProductRepository>())
+                ..loadProducts(),
           child: const ProductListPage(),
         ),
       ),
       GoRoute(
+        path: '/products/new',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) =>
+              ProductFormViewModel(context.read<ProductRepository>())..load(),
+          child: const ProductFormPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/products/:id',
+        builder: (context, state) {
+          final productId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                ProductDetailViewModel(context.read<ProductRepository>())
+                  ..load(productId),
+            child: ProductDetailPage(productId: productId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/products/:id/edit',
+        builder: (context, state) {
+          final productId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                ProductFormViewModel(context.read<ProductRepository>())
+                  ..load(productId: productId),
+            child: ProductFormPage(productId: productId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/products/:id/stock',
+        builder: (context, state) {
+          final productId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                ProductStockViewModel(context.read<ProductRepository>())
+                  ..load(productId),
+            child: ProductStockPage(productId: productId),
+          );
+        },
+      ),
+      GoRoute(
+        path: '/clients',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) =>
+              ClientListViewModel(context.read<ClientRepository>())
+                ..loadClients(),
+          child: const ClientListPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/clients/new',
+        builder: (context, state) => ChangeNotifierProvider(
+          create: (context) =>
+              ClientFormViewModel(context.read<ClientRepository>())..load(),
+          child: const ClientFormPage(),
+        ),
+      ),
+      GoRoute(
+        path: '/clients/:id/edit',
+        builder: (context, state) {
+          final clientId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
+          return ChangeNotifierProvider(
+            create: (context) =>
+                ClientFormViewModel(context.read<ClientRepository>())
+                  ..load(clientId: clientId),
+            child: ClientFormPage(clientId: clientId),
+          );
+        },
+      ),
+      GoRoute(
         path: '/sales/history',
         builder: (context, state) => ChangeNotifierProvider(
-          create: (context) => SaleHistoryViewModel(context.read<SaleRepository>())..loadSales(),
+          create: (context) =>
+              SaleHistoryViewModel(context.read<SaleRepository>())..loadSales(),
           child: const SaleHistoryPage(),
         ),
       ),
@@ -61,10 +145,13 @@ GoRouter createRouter(SessionManager sessionManager) {
         builder: (context, state) => MultiProvider(
           providers: [
             ChangeNotifierProvider(
-              create: (context) => ProductListViewModel(context.read<ProductRepository>())..loadProducts(),
+              create: (context) =>
+                  ProductListViewModel(context.read<ProductRepository>())
+                    ..loadProducts(),
             ),
             ChangeNotifierProvider(
-              create: (context) => QuickSaleViewModel(context.read<SaleRepository>()),
+              create: (context) =>
+                  QuickSaleViewModel(context.read<SaleRepository>()),
             ),
           ],
           child: const QuickSalePage(),
@@ -75,7 +162,8 @@ GoRouter createRouter(SessionManager sessionManager) {
         builder: (context, state) {
           final saleId = int.tryParse(state.pathParameters['id'] ?? '') ?? 0;
           return ChangeNotifierProvider(
-            create: (context) => SaleDetailViewModel(context.read<SaleRepository>()),
+            create: (context) =>
+                SaleDetailViewModel(context.read<SaleRepository>()),
             child: SaleDetailPage(saleId: saleId),
           );
         },
@@ -83,7 +171,9 @@ GoRouter createRouter(SessionManager sessionManager) {
     ],
     errorBuilder: (context, state) => Scaffold(
       appBar: AppBar(title: const Text('Ruta no encontrada')),
-      body: Center(child: Text(state.error?.toString() ?? 'Página no encontrada')),
+      body: Center(
+        child: Text(state.error?.toString() ?? 'Página no encontrada'),
+      ),
     ),
   );
 }
