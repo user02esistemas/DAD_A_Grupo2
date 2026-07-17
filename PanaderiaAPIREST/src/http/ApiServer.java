@@ -65,14 +65,13 @@ public class ApiServer {
                 cajaController.handle(exchange, path);
             } else if (path.startsWith("/api/productos")) {
                 productoController.handle(exchange, path);
-            } else if (path.startsWith("/api/reportes")) { // <--- ESTO ES LO QUE FALTABA
+            } else if (path.startsWith("/api/reportes")) {
                 reporteController.handle(exchange, path);
-            } else {
             } else if (path.startsWith("/api/ventas")) {
                 ventaController.handle(exchange, path);
-            }else if (path.startsWith("/api/clientes")) {
+            } else if (path.startsWith("/api/clientes")) {
                 clienteController.handle(exchange, path);
-            }else {
+            } else {
                 ResponseUtil.error(exchange, 404, "Endpoint no encontrado.");
             }
         } catch (Exception ex) {
