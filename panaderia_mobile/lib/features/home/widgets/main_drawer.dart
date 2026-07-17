@@ -36,6 +36,12 @@ class MainDrawer extends StatelessWidget {
         visible: permissions.has('clientes.listar'),
       ),
       _DrawerItem(
+        title: 'Trabajadores',
+        icon: Icons.badge_outlined,
+        route: '/employees',
+        visible: permissions.has('trabajadores.listar'),
+      ),
+      _DrawerItem(
         title: 'Ventas',
         icon: Icons.point_of_sale_outlined,
         route: '/sales/history',
