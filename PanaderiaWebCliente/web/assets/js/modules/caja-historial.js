@@ -1,42 +1,59 @@
 import { apiGet } from '../core/api.js';
+import { renderPagination } from '../core/pagination.js';
 import { toastError, toastWarning } from '../core/toast.js';
 import { escapeHtml, formatCurrency, formatDate, formatDateOnly, formatTimeOnly, movementAmount, movementTypeBadge, renderSummaryCards, signedCurrency } from './caja-utils.js';
 
 let sessions = [];
 let movementCounts = new Map();
+let currentPage = 1;
 
 document.addEventListener('DOMContentLoaded', () => {
-    document.getElementById('startDateInput').addEventListener('change', loadHistory);
-    document.getElementById('endDateInput').addEventListener('change', loadHistory);
-    document.getElementById('statusFilter').addEventListener('change', renderFilteredSessions);
-    document.getElementById('pageSizeSelect').addEventListener('change', renderFilteredSessions);
+    document.getElementById('startDateInput').addEventListener('change', () => loadHistory(1));
+    document.getElementById('endDateInput').addEventListener('change', () => loadHistory(1));
+    document.getElementById('statusFilter').addEventListener('change', () => loadHistory(1));
+    document.getElementById('pageSizeSelect').addEventListener('change', () => loadHistory(1));
+    document.getElementById('refreshHistoryButton').addEventListener('click', () => loadHistory(1));
+    document.getElementById('resetFiltersButton').addEventListener('click', resetFilters);
     document.getElementById('cashHistoryTable').addEventListener('click', handleTableClick);
     document.getElementById('closeHistoryModalButton').addEventListener('click', closeDetailModal);
     document.getElementById('historyDetailModal').addEventListener('click', (event) => {
-        if (event.target.id === 'historyDetailModal') {
-            closeDetailModal();
-        }
+        if (event.target.id === 'historyDetailModal') closeDetailModal();
     });
     setDefaultDates();
     loadHistory();
 });
 
-async function loadHistory() {
+async function loadHistory(page = currentPage) {
     const table = document.getElementById('cashHistoryTable');
     if (!isValidDateRange()) {
-        table.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone-500">Selecciona un rango de fechas valido.</td></tr>';
+        table.innerHTML = emptyRow('Selecciona un rango de fechas válido.');
         toastWarning('La fecha inicio no puede ser mayor que la fecha fin.');
         return;
     }
-    table.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone-500"><i class="bi bi-arrow-repeat animate-spin mr-2"></i>Cargando historial...</td></tr>';
+
+    currentPage = page;
+    table.innerHTML = loadingRow();
     try {
-        sessions = await apiGet(`/api/caja/sesiones${buildQuery()}`) || [];
+        const pageData = await apiGet(`/api/caja/sesiones?${buildQuery()}`);
+        sessions = pageData.items || [];
         movementCounts = await loadMovementCounts(sessions);
-        renderFilteredSessions();
+        renderSessions(sessions);
+        renderPagination({
+            container: document.getElementById('cashHistoryPagination'),
+            pageData,
+            onPageChange: loadHistory
+        });
     } catch (error) {
-        table.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone-500">No se pudo cargar el historial.</td></tr>';
+        table.innerHTML = emptyRow('No se pudo cargar el historial.');
         toastError(error.message || 'No se pudo cargar el historial de caja.');
     }
+}
+
+function resetFilters() {
+    document.getElementById('statusFilter').value = '';
+    document.getElementById('pageSizeSelect').value = '10';
+    setDefaultDates();
+    loadHistory(1);
 }
 
 function isValidDateRange() {
@@ -58,52 +75,42 @@ async function loadMovementCounts(items) {
 }
 
 function buildQuery() {
-    const params = new URLSearchParams();
+    const params = new URLSearchParams({
+        page: currentPage,
+        size: document.getElementById('pageSizeSelect').value || '10'
+    });
     const start = document.getElementById('startDateInput').value;
     const end = document.getElementById('endDateInput').value;
-    if (start) {
-        params.set('fechaInicio', start);
-    }
-    if (end) {
-        params.set('fechaFin', end);
-    }
-    const query = params.toString();
-    return query ? `?${query}` : '';
-}
-
-function renderFilteredSessions() {
     const status = document.getElementById('statusFilter').value;
-    const limit = Number(document.getElementById('pageSizeSelect').value || 10);
-    const filtered = sessions
-        .filter((session) => !status || session.estado === status)
-        .slice(0, limit);
-    renderSessions(filtered);
+    if (start) params.set('fechaInicio', start);
+    if (end) params.set('fechaFin', end);
+    if (status) params.set('estado', status);
+    return params.toString();
 }
 
 function renderSessions(items) {
     const table = document.getElementById('cashHistoryTable');
     if (!items.length) {
-        table.innerHTML = '<tr><td colspan="7" class="px-5 py-10 text-center text-stone-500">No hay sesiones de caja en el rango seleccionado.</td></tr>';
+        table.innerHTML = emptyRow('No hay sesiones de caja en el rango seleccionado.');
         return;
     }
+
     table.innerHTML = items.map((session) => {
         const isOpen = session.estado === 'ABIERTA';
         const count = movementCounts.get(Number(session.sesionCajaId)) || 0;
         return `
-            <tr class="transition hover:bg-stone-50">
-                <td class="px-5 py-5">
-                    <div class="font-black text-stone-900">${formatDateOnly(session.fechaApertura)}</div>
-                    ${isOpen ? '<div class="mt-2 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-black text-emerald-700">Activa</div>' : ''}
+            <tr class="group transition-colors duration-150 hover:bg-orange-50/35">
+                <td class="px-4 py-3.5 align-middle">
+                    <div class="font-semibold text-stone-900">${formatDateOnly(session.fechaApertura)}</div>
+                    <div class="mt-1 text-xs text-slate-500">${formatTimeOnly(session.fechaApertura)}</div>
                 </td>
-                <td class="px-5 py-5 text-stone-700">${escapeHtml(session.cajaNombre || '-')}</td>
-                <td class="px-5 py-5 text-center"><span class="badge bg-stone-50 text-stone-700">${count}</span></td>
-                <td class="px-5 py-5 font-mono text-stone-900">${isOpen ? '<span class="italic text-stone-400">En curso</span>' : formatCurrency(session.montoEsperado)}</td>
-                <td class="px-5 py-5">${renderDifference(session, isOpen)}</td>
-                <td class="px-5 py-5">${renderCloseInfo(session)}</td>
-                <td class="px-5 py-5 text-right">
-                    <button class="rounded-xl px-3 py-2 text-[#08285c] transition hover:bg-stone-100" type="button" data-session-id="${session.sesionCajaId}" title="Ver detalle">
-                        <i class="bi bi-eye text-lg"></i>
-                    </button>
+                <td class="px-4 py-3.5 align-middle text-slate-700">${escapeHtml(session.cajaNombre || '-')}</td>
+                <td class="px-4 py-3.5 align-middle text-center"><span class="badge bg-slate-100 text-slate-700">${count}</span></td>
+                <td class="px-4 py-3.5 align-middle font-mono text-stone-900">${isOpen ? '<span class="text-slate-400">En curso</span>' : formatCurrency(session.montoEsperado)}</td>
+                <td class="px-4 py-3.5 align-middle">${renderDifference(session, isOpen)}</td>
+                <td class="px-4 py-3.5 align-middle">${renderCloseInfo(session)}</td>
+                <td class="w-12 px-2 py-3.5 align-middle text-right">
+                    <button class="inline-flex h-8 w-8 items-center justify-center rounded-md text-slate-500 transition hover:bg-slate-100 hover:text-pan-600" type="button" data-session-id="${session.sesionCajaId}" title="Ver detalle"><i class="bi bi-eye"></i></button>
                 </td>
             </tr>
         `;
@@ -111,30 +118,26 @@ function renderSessions(items) {
 }
 
 function renderDifference(session, isOpen) {
-    if (isOpen) {
-        return '<span class="text-stone-400">-</span>';
-    }
+    if (isOpen) return '<span class="text-slate-400">-</span>';
     const difference = Number(session.diferencia || 0);
-    const classes = difference === 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700';
-    return `<span class="rounded-full px-3 py-1 text-xs font-black ${classes}">${signedCurrency(difference)}</span>`;
+    const classes = difference === 0 ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-red-50 text-red-700 ring-red-100';
+    return `<span class="inline-flex rounded-full px-2.5 py-1 text-xs font-medium ring-1 ${classes}">${signedCurrency(difference)}</span>`;
 }
 
 function renderCloseInfo(session) {
     if (session.estado === 'ABIERTA') {
-        return `<div class="text-stone-600">Abierta: ${formatTimeOnly(session.fechaApertura)}</div><div class="text-xs font-bold text-[#08285c]">${escapeHtml(session.usuarioAperturaNombre || '-')}</div>`;
+        return '<span class="inline-flex rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">Abierta</span>';
     }
-    return `<div class="font-black text-stone-900">${formatDate(session.fechaCierre)}</div><div class="text-xs font-bold text-[#08285c]">${escapeHtml(session.usuarioCierreNombre || '-')}</div>`;
+    return `<div class="font-medium text-stone-900">${formatDateOnly(session.fechaCierre)}</div><div class="mt-1 text-xs text-slate-500">${escapeHtml(session.usuarioCierreNombre || '-')}</div>`;
 }
 
 async function handleTableClick(event) {
     const button = event.target.closest('[data-session-id]');
-    if (!button) {
-        return;
-    }
+    if (!button) return;
     const sessionId = Number(button.dataset.sessionId);
     const session = sessions.find((item) => Number(item.sesionCajaId) === sessionId);
     if (!session) {
-        toastWarning('No se encontro la sesion seleccionada.');
+        toastWarning('No se encontró la sesión seleccionada.');
         return;
     }
     await loadDetail(session);
@@ -142,10 +145,10 @@ async function handleTableClick(event) {
 
 async function loadDetail(session) {
     openDetailModal();
-    document.getElementById('historyDetailTitle').textContent = `${session.cajaNombre || 'Caja'} - Sesion #${session.sesionCajaId}`;
+    document.getElementById('historyDetailTitle').textContent = `${session.cajaNombre || 'Caja'} - Sesión #${session.sesionCajaId}`;
     document.getElementById('historyDetailMeta').textContent = `Apertura ${formatDate(session.fechaApertura)} | Estado ${session.estado}`;
-    document.getElementById('historySummaryPanel').innerHTML = '<p class="text-stone-500"><i class="bi bi-arrow-repeat animate-spin mr-2"></i>Cargando resumen...</p>';
-    document.getElementById('historyMovementsTable').innerHTML = '<tr><td colspan="5" class="px-5 py-10 text-center text-stone-500">Cargando movimientos...</td></tr>';
+    document.getElementById('historySummaryPanel').innerHTML = '<p class="text-sm text-slate-500"><i class="bi bi-arrow-repeat animate-spin mr-2"></i>Cargando resumen...</p>';
+    document.getElementById('historyMovementsTable').innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">Cargando movimientos...</td></tr>';
     try {
         const [summary, movements] = await Promise.all([
             apiGet(`/api/caja/sesiones/${session.sesionCajaId}/resumen`),
@@ -154,26 +157,26 @@ async function loadDetail(session) {
         document.getElementById('historySummaryPanel').innerHTML = renderSummaryCards(summary);
         renderMovements(movements || []);
     } catch (error) {
-        toastError(error.message || 'No se pudo cargar el detalle de la sesion.');
+        toastError(error.message || 'No se pudo cargar el detalle de la sesión.');
     }
 }
 
 function renderMovements(movements) {
     const table = document.getElementById('historyMovementsTable');
     if (!movements.length) {
-        table.innerHTML = '<tr><td colspan="5" class="px-5 py-10 text-center text-stone-500">Esta sesion no tiene movimientos.</td></tr>';
+        table.innerHTML = '<tr><td colspan="5" class="px-4 py-10 text-center text-slate-500">Esta sesión no tiene movimientos.</td></tr>';
         return;
     }
     table.innerHTML = movements.map((movement) => {
         const signed = movementAmount(movement);
         const amountClass = signed < 0 ? 'text-red-700' : 'text-emerald-700';
         return `
-            <tr class="transition hover:bg-stone-50">
-                <td class="px-5 py-4"><div class="font-black text-stone-900">${formatDateOnly(movement.fecha)}</div><div class="text-xs text-stone-500">${formatTimeOnly(movement.fecha)}</div></td>
-                <td class="px-5 py-4">${movementTypeBadge(movement.tipoMovimiento)}</td>
-                <td class="px-5 py-4 text-stone-700">${escapeHtml(movement.metodoPagoNombre || '-')}</td>
-                <td class="px-5 py-4 text-stone-700">${escapeHtml(movement.descripcion || '-')}</td>
-                <td class="px-5 py-4 text-right font-mono font-black ${amountClass}">${signedCurrency(signed)}</td>
+            <tr class="transition-colors duration-150 hover:bg-orange-50/35">
+                <td class="px-4 py-3.5"><div class="font-semibold text-stone-900">${formatDateOnly(movement.fecha)}</div><div class="mt-1 text-xs text-slate-500">${formatTimeOnly(movement.fecha)}</div></td>
+                <td class="px-4 py-3.5">${movementTypeBadge(movement.tipoMovimiento)}</td>
+                <td class="px-4 py-3.5 text-slate-700">${escapeHtml(movement.metodoPagoNombre || '-')}</td>
+                <td class="px-4 py-3.5 text-slate-700">${escapeHtml(movement.descripcion || '-')}</td>
+                <td class="px-4 py-3.5 text-right font-mono font-semibold ${amountClass}">${signedCurrency(signed)}</td>
             </tr>
         `;
     }).join('');
@@ -203,4 +206,12 @@ function toInputDate(date) {
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const day = String(date.getDate()).padStart(2, '0');
     return `${year}-${month}-${day}`;
+}
+
+function loadingRow() {
+    return '<tr><td colspan="7" class="px-4 py-10 text-center text-slate-500"><i class="bi bi-arrow-repeat animate-spin mr-2"></i>Cargando historial...</td></tr>';
+}
+
+function emptyRow(message) {
+    return `<tr><td colspan="7" class="px-4 py-10 text-center text-slate-500">${escapeHtml(message)}</td></tr>`;
 }

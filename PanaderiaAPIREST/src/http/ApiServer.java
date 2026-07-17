@@ -8,15 +8,17 @@ import controller.caja.CajaController;
 import controller.catalogo.CatalogoController;
 import controller.health.HealthController;
 import controller.producto.ProductoController;
+import controller.producto.SurtidoController;
+import controller.reporte.ReporteController; // Asegúrate de que este paquete exista
+import controller.seguridad.SeguridadController;
+import controller.venta.VentaController;
 import java.io.IOException;
 import java.net.InetSocketAddress;
 import java.util.concurrent.Executors;
 import rmi.RMIServiceLocator;
+import controller.persona.ClienteController;
+import controller.persona.TrabajadorController;
 
-/**
- * Servidor HTTP embebido de la API REST. Centraliza el enrutamiento inicial y
- * delega cada grupo de endpoints a su controlador.
- */
 public class ApiServer {
 
     private final RMIServiceLocator locator = new RMIServiceLocator();
@@ -25,7 +27,12 @@ public class ApiServer {
     private final CatalogoController catalogoController = new CatalogoController(locator);
     private final CajaController cajaController = new CajaController(locator);
     private final ProductoController productoController = new ProductoController(locator);
-
+    private final SurtidoController surtidoController = new SurtidoController(locator);
+    private final ReporteController reporteController = new ReporteController(locator);
+    private final VentaController ventaController = new VentaController(locator);
+    private final ClienteController clienteController = new ClienteController(locator);
+    private final TrabajadorController trabajadorController = new TrabajadorController(locator);
+    private final SeguridadController seguridadController = new SeguridadController(locator);
     public void start() throws IOException {
         validarConfiguracion();
         HttpServer server = HttpServer.create(new InetSocketAddress(ApiConfig.API_PORT), 0);
@@ -50,7 +57,9 @@ public class ApiServer {
 
         String path = exchange.getRequestURI().getPath();
         try {
-            if ("/api/health".equals(path)) {
+            if (path.startsWith("/uploads/")) {
+                UploadUtil.servir(exchange, path);
+            } else if ("/api/health".equals(path)) {
                 healthController.handle(exchange);
             } else if ("/api/auth/login".equals(path)) {
                 authController.login(exchange);
@@ -62,11 +71,25 @@ public class ApiServer {
                 cajaController.handle(exchange, path);
             } else if (path.startsWith("/api/productos")) {
                 productoController.handle(exchange, path);
+            } else if (path.startsWith("/api/surtidos")) {
+                surtidoController.handle(exchange, path);
+            } else if (path.startsWith("/api/reportes")) {
+                reporteController.handle(exchange, path);
+            } else if (path.startsWith("/api/ventas")) {
+                ventaController.handle(exchange, path);
+            } else if (path.startsWith("/api/clientes")) {
+                clienteController.handle(exchange, path);
+            } else if (path.startsWith("/api/trabajadores")) {
+                trabajadorController.handle(exchange, path);
+            } else if (path.startsWith("/api/usuarios") || path.startsWith("/api/roles")
+                    || path.startsWith("/api/permisos")) {
+                seguridadController.handle(exchange, path);
             } else {
                 ResponseUtil.error(exchange, 404, "Endpoint no encontrado.");
             }
         } catch (Exception ex) {
-            ResponseUtil.error(exchange, 500, "Error interno de API: " + ex.getMessage());
+            System.err.println("Error interno de API: " + ex.getMessage());
+            ResponseUtil.error(exchange, 500, "Error interno de API.");
         }
     }
 }

@@ -11,7 +11,7 @@ import java.util.Date;
 import java.util.List;
 import rmi.IVentaService;
 
-/** Implementacion base de ventas. Publica el contrato para el modulo comercial. */
+/** Implementacion de ventas con flujo transaccional completo. */
 public class VentaServiceImpl extends UnicastRemoteObject implements IVentaService {
 
     private static final long serialVersionUID = 1L;
@@ -23,14 +23,18 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
     }
 
     public VentaDTO registrarVenta(VentaDTO venta) throws RemoteException {
-        throw new RemoteException("Pendiente: registrar venta transaccional sera completado por el responsable del modulo ventas.");
+        try {
+            return ventaDAO.registrar(venta);
+        } catch (SQLException ex) {
+            throw RemoteExceptionUtil.remote("Error al registrar venta.", ex);
+        }
     }
 
     public List<VentaDTO> listarVentas(Date fechaInicio, Date fechaFin) throws RemoteException {
         try {
             return ventaDAO.listar(fechaInicio, fechaFin);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar ventas.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar ventas.", ex);
         }
     }
 
@@ -38,7 +42,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return ventaDAO.buscarPorId(ventaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al buscar venta.", ex);
+            throw RemoteExceptionUtil.remote("Error al buscar venta.", ex);
         }
     }
 
@@ -46,7 +50,7 @@ public class VentaServiceImpl extends UnicastRemoteObject implements IVentaServi
         try {
             return detalleVentaDAO.listarPorVenta(ventaId);
         } catch (SQLException ex) {
-            throw new RemoteException("Error al listar detalle de venta.", ex);
+            throw RemoteExceptionUtil.remote("Error al listar detalle de venta.", ex);
         }
     }
 }

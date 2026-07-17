@@ -80,6 +80,13 @@ actualizarStock
 listarPreciosPorProducto
 guardarPrecio
 listarSurtidos
+listarSurtidosPaginado
+buscarSurtidoPorId
+registrarSurtido
+actualizarSurtido
+desactivarSurtido
+activarSurtido
+sugerirSurtido
 ```
 
 ### `ISeguridadService`
@@ -93,6 +100,21 @@ listarPermisosPorUsuario
 listarRolesPorUsuario
 listarUsuarios
 listarRoles
+listarUsuariosPaginado
+buscarUsuarioPorId
+registrarUsuario
+actualizarUsuario
+desactivarUsuario
+activarUsuario
+listarRolesPaginado
+buscarRolPorId
+registrarRol
+actualizarRol
+desactivarRol
+activarRol
+listarPermisosPorRol
+listarPermisosPaginado
+listarPersonasDisponibles
 ```
 
 ### `IPersonaService`
@@ -106,7 +128,13 @@ registrarCliente
 actualizarCliente
 eliminarCliente
 listarTrabajadores
+listarTrabajadoresPaginado
 buscarTrabajadorPorId
+registrarTrabajador
+actualizarTrabajador
+desactivarTrabajador
+activarTrabajador
+obtenerTrabajadorIdPorUsuarioId
 ```
 
 ### `IVentaService`
@@ -126,7 +154,9 @@ Reportes e indicadores:
 
 ```text
 obtenerDashboard
-reporteVentas
+obtenerReporteVentas(fecha opcional yyyy-MM-dd)
+reporteVentasPorRango(fechaInicio, fechaFin yyyy-MM-dd)
+reporteVentas(Date fechaInicio, Date fechaFin) [compatibilidad]
 ```
 
 ## Servicios Publicados Por RMI

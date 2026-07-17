@@ -97,6 +97,16 @@ public class CajaController {
                 }
                 Date fechaInicio = parseDateQuery(exchange, "fechaInicio");
                 Date fechaFin = parseDateQuery(exchange, "fechaFin");
+                if (RequestUtil.queryParam(exchange, "page") != null) {
+                    ResponseUtil.ok(exchange, locator.cajaService().listarSesionesCajaPaginado(
+                            fechaInicio,
+                            fechaFin,
+                            RequestUtil.queryParam(exchange, "estado"),
+                            queryInteger(exchange, "page", 1),
+                            queryInteger(exchange, "size", 10)
+                    ));
+                    return;
+                }
                 ResponseUtil.ok(exchange, locator.cajaService().listarSesionesCaja(fechaInicio, fechaFin));
                 return;
             }
@@ -224,5 +234,18 @@ public class CajaController {
             }
         }
         return false;
+    }
+
+    private Integer queryInteger(HttpExchange exchange, String name) {
+        String value = RequestUtil.queryParam(exchange, name);
+        if (value == null || value.trim().isEmpty()) {
+            return null;
+        }
+        return Integer.valueOf(value.trim());
+    }
+
+    private int queryInteger(HttpExchange exchange, String name, int defaultValue) {
+        Integer value = queryInteger(exchange, name);
+        return value == null ? defaultValue : value.intValue();
     }
 }

@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../core/permissions/permission_service.dart';
+import '../../../core/session/cash_session_store.dart';
 import '../../../core/session/session_manager.dart';
 
 class MainDrawer extends StatelessWidget {
@@ -32,14 +33,30 @@ class MainDrawer extends StatelessWidget {
       _DrawerItem(
         title: 'Clientes',
         icon: Icons.people_outline,
-        route: null,
+        route: '/clients',
         visible: permissions.has('clientes.listar'),
+      ),
+      _DrawerItem(
+        title: 'Trabajadores',
+        icon: Icons.badge_outlined,
+        route: '/employees',
+        visible: permissions.has('trabajadores.listar'),
+      ),
+      _DrawerItem(
+        title: 'Caja',
+        icon: Icons.account_balance_wallet_outlined,
+        route: '/cash',
+        visible:
+            permissions.has('caja.abrir') ||
+            permissions.has('caja.cerrar') ||
+            permissions.has('caja.reportes.listar'),
       ),
       _DrawerItem(
         title: 'Ventas',
         icon: Icons.point_of_sale_outlined,
-        route: null,
-        visible: permissions.has('ventas.crear') || permissions.has('ventas.listar'),
+        route: '/sales/history',
+        visible:
+            permissions.has('ventas.crear') || permissions.has('ventas.listar'),
       ),
       _DrawerItem(
         title: 'Reportes',
@@ -72,7 +89,10 @@ class MainDrawer extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text('Panadería Don Andrés', style: TextStyle(fontWeight: FontWeight.w900)),
+                        const Text(
+                          'Panadería Don Andrés',
+                          style: TextStyle(fontWeight: FontWeight.w900),
+                        ),
                         const SizedBox(height: 2),
                         Text(
                           session?.user.nombreUsuario ?? 'Usuario',
@@ -102,11 +122,17 @@ class MainDrawer extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.all(12),
               child: ListTile(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
                 leading: const Icon(Icons.logout),
-                title: const Text('Cerrar sesión', style: TextStyle(fontWeight: FontWeight.w800)),
+                title: const Text(
+                  'Cerrar sesión',
+                  style: TextStyle(fontWeight: FontWeight.w800),
+                ),
                 onTap: () async {
                   Navigator.of(context).pop();
+                  context.read<CashSessionStore>().clear();
                   await sessionManager.logout();
                   if (context.mounted) context.go('/login');
                 },
@@ -137,8 +163,13 @@ class _DrawerTile extends StatelessWidget {
         selectedColor: colorScheme.onPrimaryContainer,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         leading: Icon(item.icon),
-        title: Text(item.title, style: const TextStyle(fontWeight: FontWeight.w800)),
-        trailing: item.route == null ? const Text('Próx.', style: TextStyle(fontSize: 12)) : null,
+        title: Text(
+          item.title,
+          style: const TextStyle(fontWeight: FontWeight.w800),
+        ),
+        trailing: item.route == null
+            ? const Text('Próx.', style: TextStyle(fontSize: 12))
+            : null,
         onTap: () {
           Navigator.of(context).pop();
           if (item.route != null && !selected) {

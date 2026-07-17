@@ -25,7 +25,7 @@ Reglas principales:
 | `PanaderiaRMIInterface` | Contratos compartidos: DTOs e interfaces RMI. |
 | `PanaderiaRMIServidor` | Implementa servicios RMI, DAOs y conexion a SQL Server. |
 | `PanaderiaAPIREST` | Expone HTTP/JSON, genera JWT y valida permisos. |
-| `PanaderiaWebCliente` | Cliente web pendiente de implementar. |
+| `PanaderiaWebCliente` | Cliente web administrativo JSP que consume la API REST. |
 | `Library` | Librerias compartidas: `PanaderiaRMIInterface.jar`, `sqljdbc4.jar`. |
 | `script.sql` | Estructura de base de datos `DonAndresAPP`. |
 
@@ -52,6 +52,8 @@ Reglas principales:
 - `Documentacion/seguridad-jwt-permisos.md`
 - `Documentacion/permisos-db.md`
 - `Documentacion/frontend-web.md`
+- `Documentacion/diseno-web-reutilizable.md`
+- `Documentacion/eliminacion-logica.md`
 - `Documentacion/mobile-flutter.md`
 - `Documentacion/guia-para-desarrolladores.md`
 - `Documentacion/git-workflow.md`
